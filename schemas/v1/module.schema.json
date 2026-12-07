@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fuaran.com/app-composition/v1/module.schema.json",
   "title": "Module document node",
-  "description": "MODULE_AUTHORING_WIRE.md sections M3, M5 and M6, at the revision the document's head states. STRUCTURAL ONLY and subordinate to the normative text. What this schema cannot express and the text can: member ORDER (section 4.2 of the composition specification, which section M4.1 adopts), the canonical byte encoding, id uniqueness across the tree, that only the root holds children (section M3.3), that a document carries at most one dataFlow (section M5.11) and at most one authorBody (section M5.12), that an authorBody path is a relative path in the declared-project grammar named once across its four path arrays (section M5.12), that a record-holding handler names a declared type (section M8.2), and the one-label-per-set rule for determinism beyond the enumeration below. It describes what a conformant WRITER emits: the accept vectors (an unknown member, an absent children member) and the reject vectors are deliberately outside it.",
+  "description": "MODULE_AUTHORING_WIRE.md sections M3, M5 and M6, at the revision the document's head states. STRUCTURAL ONLY and subordinate to the normative text. What this schema cannot express and the text can: member ORDER (section 4.2 of the composition specification, which section M4.1 adopts), the canonical byte encoding, id uniqueness across the tree, that only the root holds children (section M3.3), that a document carries at most one dataFlow (section M5.11) and at most one authorBody (section M5.12), that an authorBody path is a relative path in the declared-project grammar named once across its four path arrays (section M5.12), that a record-holding handler names a declared type (section M8.2), that a narrativeTemplate's prompt, section ids and headings are not wholly whitespace, its section ids distinct and its node id in the template-id grammar (section M5.13), and the one-label-per-set rule for determinism beyond the enumeration below. It describes what a conformant WRITER emits: the accept vectors (an unknown member, an absent children member) and the reject vectors are deliberately outside it.",
 
   "$defs": {
     "id": { "type": "string", "minLength": 1 },
@@ -260,7 +260,8 @@
         "dataTypeDecl",
         "routeDecl",
         "dataFlow",
-        "authorBody"
+        "authorBody",
+        "narrativeTemplate"
       ]
     },
     "id": { "$ref": "#/$defs/id" },
@@ -345,6 +346,29 @@
           "packages": { "type": "array", "items": { "type": "string", "minLength": 1 } }
         },
         "required": ["sources", "packages"]
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "narrativeTemplate" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+          "prompt": { "type": "string", "minLength": 1 },
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "heading": { "type": "string", "minLength": 1 },
+                "guidance": { "type": "string" }
+              },
+              "required": ["id", "heading", "guidance"]
+            }
+          }
+        },
+        "required": ["prompt", "sections"]
       }
     }
   ]

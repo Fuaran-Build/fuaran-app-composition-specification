@@ -14,7 +14,7 @@ composition can.
 |---|---|
 | Module format version | 1.0 |
 | Profile | `module-authoring` |
-| Profile version | 1.0 |
+| Profile version | 1.1 |
 | Status | Stable |
 
 ## Shared conventions
@@ -48,7 +48,9 @@ A **module document** is the authored architecture of one composed unit:
 - its **declarations** — the data types it registers and the routes it claims (§M5.9, §M5.10);
 - optionally its **data flow** — the input it reads and the pipeline it applies, as data (§M5.11);
 - optionally its **author body** — the author-owned sources its escapes are written in, in order, and
-  the packages those sources reference (§M5.12).
+  the packages those sources reference (§M5.12);
+- optionally its **narrative templates** — the instruction and the section plan of each report the unit
+  publishes for a composition to run, stated once by the unit and versioned with it (§M5.13).
 
 The unit's **signature** — what it provides a composition and what it needs from one — is not among
 these, because it is never authored: it is derived from them (§M10). A module document is therefore
@@ -98,14 +100,26 @@ document; a **writer** encodes one; a **binder** fills a parameter.
 
 ## §M2. Stability, and the evidence the profile was promoted on
 
-**This profile is stable, at 1.0.** From this revision §10.1 and §10.2 of
+**This profile is stable, at 1.1.** Since revision 1.0, §10.1 and §10.2 of
 [`APP_COMPOSITION_WIRE.md`](APP_COMPOSITION_WIRE.md) bind it exactly as they bind the composition
 format. An OPTIONAL member, a new leaf kind, or a refusal class that binds only documents carrying
 something new is additive. Removing a member, kind or case, changing what an existing member means, or
 making an OPTIONAL member REQUIRED is a break, and takes a new major version. An implementation
-certifying against 1.0 certifies against the corpus revision it names, as it does for the
+certifying against 1.0 or 1.1 certifies against the corpus revision it names, as it does for the
 composition format. Revision 1.0 added no member, kind, case or refusal class, so **every document of
 revisions 0.1 to 0.4 decodes as a 1.0 document with the same bytes and the same content address**.
+
+**Revision 1.1 let a unit publish its narrative templates (Phase 2978).** The tree gained the
+`narrativeTemplate` leaf (§M5.13): the instruction a model writes a report from and the plan of the
+report's sections, stated by the unit so that every composition of the unit instantiates the same
+report by reference rather than restating it. It is a new leaf kind and one codec class,
+`narrative-template-invalid` (§M8.1), which binds only documents carrying the leaf, so it is additive
+under the promise above: **every 1.0 document decodes as a 1.1 document with the same bytes and the same
+content address**, and the module format version does not move. The profile version does, because the
+profile now obliges an implementation to decode, emit and refuse something it did not (§10.3). The kind
+was specified from the evaluator profile that instantiates templates, not measured on a real module: like
+the structured handler cases at 1.0 (step 3 below), it is certified by the corpus's vectors, and no real
+module has yet published a template.
 
 **Before 1.0 the profile was a DRAFT**, in the sense §10 gives versioning: it made no stability promise,
 and a member, case, ordering or refusal class could change in a later draft revision without a format
@@ -566,6 +580,56 @@ unit's files.
 The author body shapes how an evaluator **builds** the unit, not what the unit provides a composition
 or needs from one: it derives no signature pair (§M10).
 
+### §M5.13 `narrativeTemplate` — a narrative the unit publishes
+
+| Member | Type | Presence |
+|---|---|---|
+| `prompt` | string | REQUIRED |
+| `sections` | array of section objects | REQUIRED |
+
+A section object is `{ "id": string, "heading": string, "guidance": string }`, all three REQUIRED, in
+that order.
+
+A unit MAY publish **narrative templates**: the instruction a model writes a report from, and the plan of
+the report's sections, stated once by the unit and instantiated by any composition that composes it. A
+template is what `server-app-host` §P3.4 calls a narrative template (published where core §8.5 says): a
+grounded narrative of that profile names one by its `template` member, `<moduleId>/<templateId>`, and an
+evaluator resolves the reference against the version of the unit the application composes, which is to
+say against this node of that version's document. This format specifies how a unit states a template.
+What instantiating one means, how a composition re-words it, and every rule about the narrative it
+expands to are that profile's.
+
+- `prompt` is the instruction the run works from. It is neither empty nor wholly whitespace.
+- `sections` is the section plan, at least one section, in the order the report carries them. A
+  section's `id` names it within the template, its `heading` is the heading the report prints, and its
+  `guidance` says what the section's prose covers. A section's `id` and `heading` are neither empty nor
+  wholly whitespace, and no `id` appears twice in one template's plan; `guidance` is free text, and `""`
+  is a value a writer emits rather than omits.
+- The node's `id` is the **template id**, the part of a reference after its `/`. It is therefore in the
+  grammar a reference names a template in: 1 to 64 ASCII letters, digits, `.`, `_` and `-`, beginning
+  with a letter or a digit. A template whose id no reference can spell is published to nobody. Template
+  ids are unique within the unit because node ids are (§M3.2); `node-id-duplicate` refuses a second
+  template under one id, and no rule beyond it is needed.
+
+**A template holds nothing a deployment decides.** It names no principal, page, route, schedule, time
+zone, recipient, metric, table, trigger or funding: each of those is the composition's, and a unit is
+composed by many deployments, so a template naming one deployment's metric would be wrong in every
+other. That is why the leaf carries a prompt and a section plan and nothing else, and why a later member
+naming something a deployment decides would change what a template is rather than add to it.
+
+A `narrativeTemplate` missing `prompt` or `sections`, or a section object missing any of its three
+members, is refused (`member-absent`); a `prompt` that is not a string, a `sections` that is not an
+array, an entry that is not an object, or a section member that is not a string is refused
+(`member-type-invalid`). A blank `prompt`, an empty `sections`, a section whose `id` or `heading` is blank,
+a section `id` repeating an earlier one in the same plan, and a node `id` outside the template-id grammar
+are each refused (`narrative-template-invalid`). Repeats compare exactly, and nothing normalises a value.
+An unknown member on the node or on a section object is ignored on read and not re-emitted (§M6's rule,
+one level in). A document MAY carry any number of templates, in any order among its other leaves, and the
+order is preserved (§4.6).
+
+A template is something the unit says, not a key it provides a composition or one it needs from one: it
+derives no signature pair (§M10).
+
 ---
 
 ## §M6. Handler objects
@@ -747,6 +811,7 @@ These a reader decoding one module document owes, and the corpus carries a vecto
 | `data-type-owner-unknown` | A `dataTypeDecl` `owner` outside §M5.9's vocabulary. | §M5.9 |
 | `author-source-invalid` | An `authorBody` path outside the relative-path grammar, repeating an earlier path of any of its four path arrays, or an OPTIONAL path array present and empty. | §M5.12 |
 | `author-package-invalid` | An `authorBody` package that is empty or wholly whitespace, or repeating an earlier package. | §M5.12 |
+| `narrative-template-invalid` | A `narrativeTemplate` whose `prompt` is blank, whose `sections` is empty, with a section whose `id` or `heading` is blank or whose `id` repeats an earlier section's, or whose node `id` is outside the template-id grammar. | §M5.13 |
 | `token-unregistered` | A `view` token the profile does not register. | §M5.1, §M9 |
 
 `token-unregistered` is a profile class and its vector is marked so; every other class above is a
@@ -821,8 +886,8 @@ The signature of a module document is exactly:
 Each is a **set**: a pair appears once however many nodes derive it, and the order of the nodes that
 derive it does not change it. An open parameter derives nothing — a hole is not yet a need. A type the
 unit declares is never a need, because a composition cannot be asked to supply what the unit supplies.
-Nothing else in the document derives a pair: a handler, the view, the effect ceiling, the data flow
-and the author body shape what the unit does, and are read from the document by whoever needs them rather than restated as
+Nothing else in the document derives a pair: a handler, the view, the effect ceiling, the data flow,
+the author body and the narrative templates shape what the unit does, and are read from the document by whoever needs them rather than restated as
 signature entries.
 
 An implementation MAY render the kinds in its own vocabulary; what it MUST NOT do is derive a different
@@ -873,6 +938,18 @@ what the unit IS, so each belongs under the address. Where a package is fetched 
 the unit is — the same identities at the same versions from a different channel are the same unit —
 and channels are an evaluator's and often one machine's, so they stay out (§M1.2). The defaults keep
 the single-field and single-tier forms correct, which is why no 0.3 document changes.
+
+**Why a narrative template is a leaf of a prompt and a section plan, and its id the node's.** A report a
+unit's compositions all run was, before revision 1.1, restated by every composition: the same
+instruction and the same sections, copied into each deployment, drifting apart as each was edited, and
+versioned with none of them. The leaf states it once, under the unit's address, so the report moves with
+the unit's release and a composition says only what is its own. Everything a deployment decides stays
+out (§M5.13), which is what lets one template serve every deployment. The template's id is the node's
+rather than a second member because a second identity would need its own uniqueness rule, and a reader
+would need a rule saying which of the two a reference names; the node id already has both. It is held to
+the reference grammar at decode because the reference is the only way a template is ever read: an id
+outside it is a template nothing can instantiate, and a refusal at the unit's own decode is cheaper than
+a puzzle at every composition's.
 
 **Why the handler vocabulary is closed.** A handler case is a commitment every reader must honour, and
 an open vocabulary would let a writer emit a case no reader can interpret — which a reader would then

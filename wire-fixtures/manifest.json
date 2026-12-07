@@ -82,7 +82,7 @@
     "durable-session-host": "1.1",
     "local-first-host": "1.1",
     "edge-worker-host": "1.1",
-    "module-authoring": "1.0"
+    "module-authoring": "1.1"
   },
   "facetAxes": {
     "delivery": [
@@ -1989,6 +1989,16 @@
       "description": "The second real module the profile was promoted on (section M2), its names made neutral and its shape kept: two data types the author body owns, each read by an escape, two model-facing tools whose executors are code, two bound substrates, a remote interface composed in code, a view body and a tiered author body. Every handler is the escape. Members typed out of order."
     },
     {
+      "id": "module-document/narrative-templates",
+      "family": "module-document",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "round-trip",
+      "file": "module-document/narrative-templates.json",
+      "sha256": "8ccf7b4fcfae00771fe58939d7f26db2886d584b5f8da8ac3196f71ec8552aac",
+      "description": "Revision 1.1's narrative templates (section M5.13): a unit publishing two templates among a route and an escape, one with a two-section plan and one whose first section's guidance is the empty string, a value a writer emits. The unit's id is the first part of a reference to either. Members, and each section's members, typed out of order; the encoder restores the declared order."
+    },
+    {
       "id": "module-handler/crud-over-data-type",
       "family": "module-handler",
       "profile": "module-authoring",
@@ -2579,6 +2589,114 @@
       "description": "A view token the module-authoring profile does not register (it adopts the server-app-host vocabulary by reference, section M9). A profile class: a core reader carries the token, a profile reader refuses it."
     },
     {
+      "id": "module-reject/narrative-template-invalid-prompt-blank",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/narrative-template-invalid-prompt-blank.json",
+      "sha256": "03ff94adaba4d854cf6421d4479f068ad75f41f135c10880b5b13d4529ccff40",
+      "reject": "narrative-template-invalid",
+      "detect": "codec",
+      "description": "A narrative template whose prompt is wholly whitespace: a run with no instruction (section M5.13)."
+    },
+    {
+      "id": "module-reject/narrative-template-invalid-no-sections",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/narrative-template-invalid-no-sections.json",
+      "sha256": "97803a71498bf8ac52420b95d0c213bcfd952020666ead8e4529d4a2180a8194",
+      "reject": "narrative-template-invalid",
+      "detect": "codec",
+      "description": "A narrative template with an empty section plan. A report of no sections is not a report, and the empty array is not the absent member spelled another way (section M5.13)."
+    },
+    {
+      "id": "module-reject/narrative-template-invalid-section-repeated",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/narrative-template-invalid-section-repeated.json",
+      "sha256": "f817c6af409b68418348faa47abe31dc5f2dbd4d88b81a33493e387facc597d1",
+      "reject": "narrative-template-invalid",
+      "detect": "codec",
+      "description": "A narrative template whose plan names the section id summary twice, under two headings. A re-wording names a section by its id, so two sections under one id are one section a reader cannot tell apart (section M5.13)."
+    },
+    {
+      "id": "module-reject/narrative-template-invalid-heading-blank",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/narrative-template-invalid-heading-blank.json",
+      "sha256": "456e89f4b68a481870a1ec3f5241787952633926f7d1bc854c35885cf019a3a4",
+      "reject": "narrative-template-invalid",
+      "detect": "codec",
+      "description": "A narrative template with a section whose heading is empty. The heading is what the report prints, and the model never writes it (section M5.13)."
+    },
+    {
+      "id": "module-reject/narrative-template-invalid-id",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/narrative-template-invalid-id.json",
+      "sha256": "992f336dd723258f8c8c6e0b6574d7eb3577cc2db5b0b1025813048f1511310b",
+      "reject": "narrative-template-invalid",
+      "detect": "codec",
+      "description": "A narrative template whose node id carries a '/', so no reference <moduleId>/<templateId> can spell it: a template published to nobody (section M5.13)."
+    },
+    {
+      "id": "module-reject/member-absent-narrative-template",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/member-absent-narrative-template.json",
+      "sha256": "c9daeb220ea1147f336212da66fac97afddb0bbe2c74b67ee76f65527e2b6d17",
+      "reject": "member-absent",
+      "detect": "codec",
+      "description": "A narrative template carrying no sections member (section M5.13)."
+    },
+    {
+      "id": "module-reject/member-absent-narrative-section",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/member-absent-narrative-section.json",
+      "sha256": "3c91042edf7e1670264c6e982c8f20d6c79ae4285fdc91d49f4ee70437b71f62",
+      "reject": "member-absent",
+      "detect": "codec",
+      "description": "A narrative template section with no guidance. The member is REQUIRED and the empty string is its value; a writer that omits it diverges (section M5.13)."
+    },
+    {
+      "id": "module-reject/member-type-invalid-narrative-template",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/member-type-invalid-narrative-template.json",
+      "sha256": "85b44f57ec273a7eb11a1547b9261d98ccec0533f5d8b4aeb0b4157a931ec539",
+      "reject": "member-type-invalid",
+      "detect": "codec",
+      "description": "A narrative template whose prompt is an array of paragraphs rather than a string (section M5.13)."
+    },
+    {
+      "id": "module-reject/member-type-invalid-narrative-section",
+      "family": "module-reject",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "reject",
+      "file": "module-reject/member-type-invalid-narrative-section.json",
+      "sha256": "d749f4f4c2c6344006f62f07025d4d7bcefefe7d4647aa2e10ad03f8a90ba025",
+      "reject": "member-type-invalid",
+      "detect": "codec",
+      "description": "A narrative template section whose heading is a number (section M5.13)."
+    },
+    {
       "id": "module-accept/unknown-member",
       "family": "module-accept",
       "profile": "module-authoring",
@@ -2610,6 +2728,17 @@
       "sha256": "238c377288f32f089615b296309fef9c17ef741dbdd978ebc57f8b6d5d8d4cc6",
       "interpretation": "nullable on the input column, qualifier on the column expression and label on the filter step are all ignored on read and not re-emitted; the document decodes to a root over one data flow reading int column a through one filter keeping rows where a is greater than 0, and re-encodes without any of the three members.",
       "description": "Unknown members on a column, an expression and a step inside a data flow. Section M6's forward-compatibility rule, one level in, applies to the flow exactly as to a handler object (section M5.11)."
+    },
+    {
+      "id": "module-accept/unknown-member-narrative-template",
+      "family": "module-accept",
+      "profile": "module-authoring",
+      "home": "core",
+      "kind": "accept",
+      "file": "module-accept/unknown-member-narrative-template.json",
+      "sha256": "2a5be5d6a196f87ca31c6876ab0296105f332f5b84635fb9fc11290ae6c98457",
+      "interpretation": "audience on the narrative template and order on its section are both ignored on read and not re-emitted; the document decodes to a root over one narrative template brief whose prompt is Summarise the day. and whose one section is summary, headed Summary, with the guidance The day in one paragraph., and re-encodes without either member.",
+      "description": "Unknown members on a narrative template and on one of its section objects. Section M6's forward-compatibility rule, one level in, applies to a template exactly as to a handler object (section M5.13)."
     },
     {
       "id": "profile-placement/reject-vocabulary-unresolved",

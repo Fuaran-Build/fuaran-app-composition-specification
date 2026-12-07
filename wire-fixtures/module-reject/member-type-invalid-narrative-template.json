@@ -1,0 +1,1 @@
+{"kind":"moduleRoot","view":"bareFeliz","host":"writesHost","determinism":"deterministic","id":"m","children":[{"kind":"narrativeTemplate","prompt":["Summarise the day."],"sections":[{"id":"summary","heading":"Summary","guidance":"The day in one paragraph."}],"id":"brief","children":[]}]}

@@ -2,9 +2,9 @@
   "specification": "app-composition-wire",
   "coreVersion": 1,
   "profile": "module-authoring",
-  "profileVersion": "1.0",
+  "profileVersion": "1.1",
   "status": "stable",
-  "note": "The machine-readable rendering of MODULE_AUTHORING_WIRE.md sections M5, M6, M8, M9 and M10. A DOCUMENT profile, not an evaluator profile: it registers no placement and declares no runtime facet, so it carries no facets block and no facet families. Stable at 1.0: section M2 states what that promises and the evidence the profile was promoted on. Its one profile-token slot, the module root's view, adopts server-app-host's moduleRef.view vocabulary by reference rather than by copy, so a module body and the reference to it range over one set.",
+  "note": "The machine-readable rendering of MODULE_AUTHORING_WIRE.md sections M5, M6, M8, M9 and M10. A DOCUMENT profile, not an evaluator profile: it registers no placement and declares no runtime facet, so it carries no facets block and no facet families. Stable since 1.0, at 1.1: section M2 states what that promises, the evidence the profile was promoted on, and the one leaf kind 1.1 added (narrativeTemplate, section M5.13). Its one profile-token slot, the module root's view, adopts server-app-host's moduleRef.view vocabulary by reference rather than by copy, so a module body and the reference to it range over one set.",
   "vocabularyBy": {
     "reference": "server-app-host",
     "slots": ["moduleRef.view"],
@@ -22,7 +22,8 @@
     "dataTypeDecl",
     "routeDecl",
     "dataFlow",
-    "authorBody"
+    "authorBody",
+    "narrativeTemplate"
   ],
   "handlerKinds": [
     "crudOverDataType",
@@ -70,6 +71,7 @@
     "data-type-owner-unknown",
     "author-source-invalid",
     "author-package-invalid",
+    "narrative-template-invalid",
     "token-unregistered"
   ],
   "moduleRules": [

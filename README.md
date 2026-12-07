@@ -66,7 +66,7 @@ only place that list can live is that specification's own manifest.
   themselves are stated. A conformance claim names a profile; a claim without one is unfalsifiable.
 - **Reading or writing a module body?** [`MODULE_AUTHORING_WIRE.md`](MODULE_AUTHORING_WIRE.md) specifies
   the module document — parameters, the closed handler vocabulary, the content address a composition
-  cites a body by — as the `module-authoring` profile, stable at 1.0: §M2 says what that promises and
+  cites a body by — as the `module-authoring` profile, stable since 1.0 and at 1.1: §M2 says what that promises and
   the evidence it was promoted on.
 - **Wondering why a shape is the way it is?** Appendix B. It is non-normative.
 
@@ -88,7 +88,7 @@ perturbed copies and required to go red.
 
 ## Status
 
-**Format version 1.** **Ladder version 1.** `module-authoring` **profile version 1.0.** Each placement
+**Format version 1.** **Ladder version 1.** `module-authoring` **profile version 1.1.** Each placement
 profile states its own version, and a vocabulary profile is versioned where it is published. The
 numbers move independently, for the reason §10.3 gives. The specification is self-contained: §1–§12
 and Appendix A reference nothing outside this directory except §8.5's pointer to where a registered

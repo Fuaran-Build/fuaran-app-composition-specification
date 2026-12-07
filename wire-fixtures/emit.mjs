@@ -473,6 +473,33 @@ const flowStep = (s) => {
   return pipelineStep(s);
 };
 
+/**
+ * §M5.13 — a narrative template's section plan. The emitter refuses a plan
+ * §M5.13 refuses, and a node id outside the template-id grammar, so a
+ * round-trip vector can never carry a template the format calls invalid.
+ */
+const templateIdGrammar = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const blank = (v) => v.trim() === "";
+const templateSection = (sec) =>
+  obj([
+    ["id", str(sec.id)],
+    ["heading", str(sec.heading)],
+    ["guidance", str(sec.guidance)],
+  ]);
+const narrativeTemplate = (n) => {
+  if (!templateIdGrammar.test(n.id)) throw new Error(`§M5.13: template id "${n.id}" is outside the template-id grammar`);
+  if (blank(n.prompt)) throw new Error(`§M5.13: template "${n.id}" has a blank prompt`);
+  if (!n.sections.length) throw new Error(`§M5.13: template "${n.id}" has no section`);
+  const ids = n.sections.map((sec) => sec.id);
+  if (n.sections.some((sec) => blank(sec.id) || blank(sec.heading)) || new Set(ids).size !== ids.length) {
+    throw new Error(`§M5.13: template "${n.id}" has a blank or repeated section id, or a blank heading`);
+  }
+  return [
+    ["prompt", str(n.prompt)],
+    ["sections", arr(n.sections.map(templateSection))],
+  ];
+};
+
 /** §M5 — one member map per module node kind, in declaration order. */
 const moduleKindMembers = {
   moduleRoot: (n) => [
@@ -518,6 +545,9 @@ const moduleKindMembers = {
     ["assets", optPaths(n.assets)],
     ["packages", arr(n.packages.map(str))],
   ],
+  // §M5.13 — a narrative template (revision 1.1): a prompt and a section
+  // plan, both REQUIRED; the node id is the template id.
+  narrativeTemplate,
 };
 
 /** §M3.1 — the composition's node envelope, over the module kinds. */
@@ -835,6 +865,36 @@ const moduleDocuments = {
     packageId: "Example.Modules.CategoryAnalysis",
     platformVersion: "0.20.0",
     namespace: "CategoryAnalysis",
+  },
+
+  // ── 1.1 — narrative templates (§M5.13) ─────────────────────────────
+
+  // A unit publishing two narrative templates among its other leaves: a
+  // two-section plan, and a plan whose first section's guidance is the empty
+  // string, a value a writer emits rather than omits. The unit's id is the
+  // one a reference's first part names (`trade/daily-brief`). Members, and
+  // each section's members, typed out of order; the encoder restores them.
+  "module-document/narrative-templates": {
+    ...mroot("trade", "bareFeliz", "writesHost", "clock+network", [
+      mleaf("route-upload", "routeDecl", { route: "/api/trade/upload" }),
+      mleaf("daily-brief", "narrativeTemplate", {
+        sections: [
+          { guidance: "Orders by site, with the day's movement.", heading: "Summary", id: "summary" },
+          { heading: "Changes", id: "changes", guidance: "What changed against the previous day." },
+        ],
+        prompt: "Summarise yesterday's orders by site.",
+      }),
+      mhandler("ingestion", { note: "the delivery routes", kind: "customHandler" }),
+      mleaf("weekly-review", "narrativeTemplate", {
+        prompt: "Review the week.",
+        sections: [
+          { id: "review", guidance: "", heading: "Review" },
+          { guidance: "What the coming week holds for orders.", id: "outlook", heading: "Outlook" },
+        ],
+      }),
+    ]),
+    platformVersion: "0.30.0",
+    namespace: "Example.Modules.Trade",
   },
 
   // ── module-handler/ — one vector per handler case and posture ──────
