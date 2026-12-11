@@ -25,6 +25,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkEnvironmentContract } from "./check-environment-contract.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..");
@@ -39,6 +40,7 @@ const ladderDoc = read("CONFORMANCE_LADDER.md");
 const nodeSchema = JSON.parse(read("schemas/v1/node.schema.json"));
 const manifest = JSON.parse(read("wire-fixtures/manifest.json"));
 const moduleDoc = read("MODULE_AUTHORING_WIRE.md");
+const environmentDoc = read("ENVIRONMENT_CONTRACT_WIRE.md");
 
 const setOf = (xs) => new Set(xs);
 const missing = (a, b) => [...a].filter((x) => !b.has(x));
@@ -150,7 +152,10 @@ if (!coreKinds.size) fail("no core node kinds could be read out of §5 — the h
   // MODULE_AUTHORING_WIRE.md §M8.1 declares the module document's codec classes; the module block
   // below holds them to their own vectors.
   const moduleCodecClasses = firstColumnTokens(sectionOf(moduleDoc, "### §M8.1 Codec classes") ?? "");
-  const declaredAll = setOf([...declaredCore, ...declaredProfile, ...moduleCodecClasses]);
+  // ENVIRONMENT_CONTRACT_WIRE.md §E9.1 declares the contract reader's classes; the environment-contract
+  // block below holds them to their own vectors.
+  const environmentClasses = firstColumnTokens(sectionOf(environmentDoc, "### §E9.1 Reader classes") ?? "");
+  const declaredAll = setOf([...declaredCore, ...declaredProfile, ...moduleCodecClasses, ...environmentClasses]);
 
   // Every class the corpus refuses under must be a class some document states.
   for (const c of withVectors) {
@@ -566,6 +571,17 @@ if (!coreKinds.size) fail("no core node kinds could be read out of §5 — the h
     fail(`the core states ${exceptions} marked convention exception(s); it takes exactly two, both in §4 (member order, and the JCS relationship)`);
   }
   if (!/## Shared conventions/.test(core)) fail("the core does not cite the shared conventions");
+}
+
+// ── the environment contract: its text, registry, schema and vectors ─────
+//
+// ENVIRONMENT_CONTRACT_WIRE.md and its renderings, checked in their own module,
+// which also runs the family through a reference reader and holds the family to
+// naming no evaluator.
+
+{
+  const env = checkEnvironmentContract({ repo, here, core, manifest });
+  for (const f of env.failures) fail(f);
 }
 
 if (failures.length) {

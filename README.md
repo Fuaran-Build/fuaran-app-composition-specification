@@ -10,7 +10,8 @@ APP_COMPOSITION_WIRE.md        the specification. §1–§12 and Appendix A are 
 PROFILE_*.md                   the placement profiles, each at its own version. §8.5 says where every registered
                                profile is published, and a vocabulary profile is published by its evaluator's owner.
 CONFORMANCE_LADDER.md          the stack rungs: which OTHER specifications a claim names, at its own version.
-MODULE_AUTHORING_WIRE.md       the module document a composition's module reference names — a DRAFT profile.
+MODULE_AUTHORING_WIRE.md       the module document a composition's module reference names: a stable profile.
+ENVIRONMENT_CONTRACT_WIRE.md   what a deployment must be given and what must exist around it: a DRAFT format.
 profiles/                      each registry published here, as data — the machine-readable rendering.
 schemas/v1/                    JSON Schema — structural, subordinate to §5, and it cannot express order.
 wire-fixtures/                 the conformance corpus. manifest.json is the authoritative enumeration.
@@ -68,6 +69,10 @@ only place that list can live is that specification's own manifest.
   the module document — parameters, the closed handler vocabulary, the content address a composition
   cites a body by — as the `module-authoring` profile, stable since 1.0 and at 1.1: §M2 says what that promises and
   the evidence it was promoted on.
+- **Stating what a deployment needs?** [`ENVIRONMENT_CONTRACT_WIRE.md`](ENVIRONMENT_CONTRACT_WIRE.md)
+  specifies the environment contract: the settings an application reads, where each value comes from,
+  what must exist around it, who acts, and the checks that tell whether it holds. It is a DRAFT at 0.1,
+  and §E2 says what promotes it.
 - **Wondering why a shape is the way it is?** Appendix B. It is non-normative.
 
 ## Verify
@@ -88,7 +93,8 @@ perturbed copies and required to go red.
 
 ## Status
 
-**Format version 1.** **Ladder version 1.** `module-authoring` **profile version 1.1.** Each placement
+**Format version 1.** **Ladder version 1.** `module-authoring` **profile version 1.1.**
+`environment-contract` **format 0.1, a draft.** Each placement
 profile states its own version, and a vocabulary profile is versioned where it is published. The
 numbers move independently, for the reason §10.3 gives. The specification is self-contained: §1–§12
 and Appendix A reference nothing outside this directory except §8.5's pointer to where a registered
@@ -105,6 +111,11 @@ a list drifts from it and `manifest.json` cannot.
   each, so a reader knows which parts of the vocabulary were tested and which were only specified.
   The promotion touches nothing the composition format promises: the one composition member the
   module document added, `moduleRef`'s `bodyAddress`, is OPTIONAL and additive (§5.4, §10.1).
+
+- **The environment contract is a draft** ([`ENVIRONMENT_CONTRACT_WIRE.md`](ENVIRONMENT_CONTRACT_WIRE.md)
+  §E2). Its vectors are published and gated here, and no host has yet been certified against them.
+  Until one is, a revision may change any member, and a claim against it names the corpus revision it
+  was made at. Nothing in the composition format depends on it.
 
 - **The `fuaran.program/logic-tree` extension is RESERVED, not filled** (§7.4). Its declaration
   states one required field and one optional one, and it carries no semantics in this revision. The

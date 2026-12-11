@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fuaran.com/app-composition/v1/environment-contract.schema.json",
+  "title": "Environment contract and profile data",
+  "description": "ENVIRONMENT_CONTRACT_WIRE.md sections E3 to E8, at the draft revision the document's head states. STRUCTURAL ONLY and subordinate to the normative text. What this schema cannot express and the text can: member ORDER (section E3.4), id uniqueness across a document and that every reference resolves to an id of the right kind (section E3.3), that a posture key or entry names a posture the contract states (section E4.5), the members present only under a condition (sections E4.1, E4.5), that a rule and a postcondition carry exactly one form (sections E5, E8.2), the template grammar (section E5.1), the I-Regexp grammar of a pattern, that the order has no cycle (section E8.3), that a check's exits name code 0 and no code twice (section E7.1), and everything about cited profile data (section E10.4). It describes what a conformant WRITER emits: the accept vector carrying unknown members, and every reject vector, are deliberately outside it.",
+  "oneOf": [{ "$ref": "#/$defs/contract" }, { "$ref": "#/$defs/profileData" }],
+
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "prose": { "type": "string", "minLength": 1 },
+    "selectors": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "postures": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/posture" } },
+
+    "posture": { "type": "string", "enum": ["local", "demo", "production"] },
+    "provenance": { "type": "string", "enum": ["operator", "generated", "provisioned", "derived", "constant"] },
+    "actor": { "type": "string", "enum": ["tool", "agent", "operator", "thirdParty"] },
+    "scope": { "type": "string", "enum": ["run", "build"] },
+    "lifetime": { "type": "string", "enum": ["stable", "once", "expiring"] },
+    "takesEffect": { "type": "string", "enum": ["start", "read", "refresh"] },
+    "dependencyKind": {
+      "type": "string",
+      "enum": ["relationalStore", "blobStore", "secretStore", "keyStore", "messageQueue", "cache", "externalSource", "packageSource"]
+    },
+    "reach": { "type": "string", "enum": ["public", "restricted", "private"] },
+    "objectKind": { "type": "string", "enum": ["principal", "namespace", "container", "key", "slot"] },
+    "flow": { "type": "string", "enum": ["browser", "server"] },
+    "packaging": { "type": "string", "enum": ["package", "container"] },
+    "needs": { "type": "string", "enum": ["settings", "running"] },
+    "printFormat": { "type": "string", "enum": ["text", "json"] },
+    "exitMeaning": { "type": "string", "enum": ["pass", "fail", "inconclusive"] },
+    "stage": { "type": "string", "enum": ["beforeStart", "afterStart"] },
+
+    "contract": {
+      "type": "object",
+      "required": ["kind", "formatVersion", "postures", "settings", "demand", "checks"],
+      "properties": {
+        "kind": { "const": "environmentContract" },
+        "formatVersion": { "$ref": "#/$defs/version" },
+        "profile": { "$ref": "#/$defs/profileCitation" },
+        "postures": { "$ref": "#/$defs/postures" },
+        "settings": { "type": "array", "items": { "$ref": "#/$defs/setting" } },
+        "demand": { "$ref": "#/$defs/demand" },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "emitters": { "type": "array", "items": { "$ref": "#/$defs/emitter" } },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "profileData": {
+      "type": "object",
+      "required": ["kind", "formatVersion", "profile", "profileVersion", "settings", "demands", "checks"],
+      "properties": {
+        "kind": { "const": "environmentProfile" },
+        "formatVersion": { "$ref": "#/$defs/version" },
+        "profile": { "$ref": "#/$defs/id" },
+        "profileVersion": { "$ref": "#/$defs/id" },
+        "settings": {
+          "type": "array",
+          "items": { "allOf": [{ "$ref": "#/$defs/setting" }], "properties": { "when": { "$ref": "#/$defs/selectors" } } }
+        },
+        "demands": { "type": "array", "items": { "$ref": "#/$defs/profileDemand" } },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "emitters": { "type": "array", "items": { "$ref": "#/$defs/emitter" } },
+        "steps": {
+          "type": "array",
+          "items": { "allOf": [{ "$ref": "#/$defs/step" }], "properties": { "when": { "$ref": "#/$defs/selectors" } } }
+        }
+      }
+    },
+    "profileDemand": {
+      "type": "object",
+      "required": ["when", "kind", "purpose"],
+      "properties": {
+        "when": { "$ref": "#/$defs/selectors" },
+        "kind": { "$ref": "#/$defs/dependencyKind" },
+        "purpose": { "$ref": "#/$defs/prose" }
+      }
+    },
+    "profileCitation": {
+      "type": "object",
+      "required": ["id", "version", "file", "sha256"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "$ref": "#/$defs/id" },
+        "file": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\]" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+
+    "setting": {
+      "type": "object",
+      "required": ["name", "form", "provenance", "actor"],
+      "properties": {
+        "name": { "$ref": "#/$defs/id" },
+        "form": { "$ref": "#/$defs/prose" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "required": { "type": "boolean" },
+        "whenUnset": { "$ref": "#/$defs/prose" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "value": { "type": "string" },
+        "secret": { "$ref": "#/$defs/secret" },
+        "dependsOn": { "$ref": "#/$defs/ids" },
+        "actor": { "$ref": "#/$defs/actor" },
+        "rule": { "$ref": "#/$defs/rule" },
+        "lifetime": { "$ref": "#/$defs/lifetime" },
+        "expiryCheck": { "$ref": "#/$defs/id" },
+        "takesEffect": { "$ref": "#/$defs/takesEffect" },
+        "refreshStep": { "$ref": "#/$defs/id" },
+        "byPosture": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/posture" },
+          "additionalProperties": { "$ref": "#/$defs/postureVariant" }
+        }
+      }
+    },
+    "secret": {
+      "type": "object",
+      "required": ["slot"],
+      "properties": { "slot": { "type": "string", "minLength": 1 } }
+    },
+    "postureVariant": {
+      "type": "object",
+      "properties": {
+        "absent": { "const": true },
+        "required": { "type": "boolean" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "actor": { "$ref": "#/$defs/actor" },
+        "rule": { "$ref": "#/$defs/rule" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "pattern": { "type": "string", "minLength": 1 },
+        "equals": { "type": "string", "minLength": 1 },
+        "check": { "$ref": "#/$defs/id" }
+      },
+      "oneOf": [{ "required": ["pattern"] }, { "required": ["equals"] }, { "required": ["check"] }]
+    },
+
+    "demand": {
+      "type": "object",
+      "required": ["dependencies"],
+      "properties": {
+        "dependencies": { "type": "array", "items": { "$ref": "#/$defs/dependency" } },
+        "identities": { "type": "array", "items": { "$ref": "#/$defs/identity" } },
+        "grants": { "type": "array", "items": { "$ref": "#/$defs/grant" } },
+        "runtime": { "$ref": "#/$defs/runtime" }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "required": ["id", "kind", "purpose", "actor"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/dependencyKind" },
+        "purpose": { "$ref": "#/$defs/prose" },
+        "postures": { "$ref": "#/$defs/postures" },
+        "reach": { "$ref": "#/$defs/reach" },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
+        "actor": { "$ref": "#/$defs/actor" },
+        "dependsOn": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["id", "kind", "name", "actor"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/objectKind" },
+        "name": { "type": "string", "minLength": 1 },
+        "actor": { "$ref": "#/$defs/actor" },
+        "lifetime": { "$ref": "#/$defs/lifetime" }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["id", "purpose", "actor"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "purpose": { "$ref": "#/$defs/prose" },
+        "postures": { "$ref": "#/$defs/postures" },
+        "audience": { "type": "string", "minLength": 1 },
+        "redirects": { "type": "array", "items": { "$ref": "#/$defs/redirect" } },
+        "scopes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "roles": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "claims": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+        "actor": { "$ref": "#/$defs/actor" }
+      }
+    },
+    "redirect": {
+      "type": "object",
+      "required": ["flow", "uri"],
+      "properties": { "flow": { "$ref": "#/$defs/flow" }, "uri": { "type": "string", "minLength": 1 } }
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "purpose"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "purpose": { "$ref": "#/$defs/prose" } }
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["key", "value"],
+      "properties": { "key": { "type": "string", "minLength": 1 }, "value": { "type": "string" } }
+    },
+    "grant": {
+      "type": "object",
+      "required": ["id", "principal", "resource", "permissions", "requires", "actor"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "principal": { "$ref": "#/$defs/id" },
+        "resource": { "$ref": "#/$defs/id" },
+        "permissions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "requires": { "$ref": "#/$defs/prose" },
+        "postures": { "$ref": "#/$defs/postures" },
+        "actor": { "$ref": "#/$defs/actor" },
+        "dependsOn": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["packaging"],
+      "properties": {
+        "packaging": { "$ref": "#/$defs/packaging" },
+        "platform": { "type": "string", "minLength": 1 },
+        "health": { "$ref": "#/$defs/id" }
+      }
+    },
+
+    "check": {
+      "type": "object",
+      "required": ["id", "args", "needs", "prints", "exits"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "args": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "needs": { "$ref": "#/$defs/needs" },
+        "prints": { "$ref": "#/$defs/prints" },
+        "exits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exit" } },
+        "postures": { "$ref": "#/$defs/postures" }
+      }
+    },
+    "prints": {
+      "type": "object",
+      "required": ["format", "describes"],
+      "properties": { "format": { "$ref": "#/$defs/printFormat" }, "describes": { "$ref": "#/$defs/prose" } }
+    },
+    "exit": {
+      "type": "object",
+      "required": ["code", "means", "says"],
+      "properties": {
+        "code": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "means": { "$ref": "#/$defs/exitMeaning" },
+        "says": { "$ref": "#/$defs/prose" }
+      }
+    },
+    "emitter": {
+      "type": "object",
+      "required": ["id", "target", "args", "writes", "exits"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "target": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "writes": { "$ref": "#/$defs/prose" },
+        "exits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exit" } }
+      }
+    },
+
+    "step": {
+      "type": "object",
+      "required": ["id", "actor", "instruction", "postcondition"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "actor": { "$ref": "#/$defs/actor" },
+        "instruction": { "$ref": "#/$defs/prose" },
+        "stage": { "$ref": "#/$defs/stage" },
+        "postures": { "$ref": "#/$defs/postures" },
+        "dependsOn": { "$ref": "#/$defs/ids" },
+        "postcondition": { "$ref": "#/$defs/postcondition" }
+      }
+    },
+    "postcondition": {
+      "type": "object",
+      "properties": {
+        "check": { "$ref": "#/$defs/id" },
+        "wait": { "type": "integer", "minimum": 1 },
+        "set": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "exists": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+      },
+      "oneOf": [{ "required": ["check"] }, { "required": ["set"] }, { "required": ["exists"] }]
+    }
+  }
+}

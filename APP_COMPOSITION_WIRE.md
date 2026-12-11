@@ -63,6 +63,9 @@ no implementation, product, vendor or language.
   specified by a different document, [`MODULE_AUTHORING_WIRE.md`](MODULE_AUTHORING_WIRE.md) (the
   `module-authoring` profile, versioned on its own), and a composition commits to a body's bytes through the OPTIONAL
   `bodyAddress` member (§5.4) rather than by carrying it.
+- **What a deployment must be given.** The settings an application reads at run time, the things that
+  must exist around it, and the checks that tell whether they do, are specified by
+  [`ENVIRONMENT_CONTRACT_WIRE.md`](ENVIRONMENT_CONTRACT_WIRE.md), a draft versioned on its own.
 - **Authorship history.** How a composition came to be — the operations, their ordering, who
   performed them, and any signatures over them — is a separate concern with its own wire form. This
   document specifies the composition *value*.
