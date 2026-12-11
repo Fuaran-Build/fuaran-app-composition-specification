@@ -221,14 +221,16 @@ if (-not $SkipSelfTest) {
             # proves in memory that its name scan can fail; these rows prove
             # on disk that its reader can. An accept vector that states a
             # format version the reader does not implement must be refused,
-            # and the agreement step must report the refusal.
+            # and the agreement step must report the refusal. The version
+            # planted is the previous draft, which section E2.1 says a reader
+            # of the current draft refuses.
             Name    = "agreement check goes red on an environment-contract accept vector the reader refuses"
             Script  = "wire-fixtures/check-cross-artefact.mjs"
             Perturb = {
                 param($dir)
                 $target = Join-Path $dir "wire-fixtures/environment-contract-accept/minimal-evaluator.json"
                 $text = [IO.File]::ReadAllText($target)
-                $text = $text.Replace('"formatVersion":"0.1"', '"formatVersion":"0.2"')
+                $text = $text.Replace('"formatVersion":"0.2"', '"formatVersion":"0.1"')
                 [IO.File]::WriteAllText($target, $text)
             }
         },
