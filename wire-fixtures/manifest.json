@@ -89,7 +89,7 @@
     "local-first-host": "1.1",
     "edge-worker-host": "1.1",
     "module-authoring": "1.1",
-    "environment-contract": "0.1"
+    "environment-contract": "0.2"
   },
   "facetAxes": {
     "delivery": [
@@ -2768,9 +2768,9 @@
       "home": "core",
       "kind": "accept",
       "file": "environment-contract-accept/minimal-evaluator.json",
-      "sha256": "a0f47d1d435bc182a3ad656e7fdd1d15293b85a5a0963b5724fc99dbe3aca1d0",
-      "interpretation": "A contract for the local posture alone, with one setting the operator supplies, held to a pattern. It cites no profile data, demands no dependency and states no check, emitter or step. Read whole, with nothing missing.",
-      "description": "A minimal evaluator's contract: a host that needs nothing but an address to listen on. It carries no token of any registered profile, and it is the smallest contract an evaluator can emit. Every other accept vector differs from it by addition."
+      "sha256": "f81f05ad8cdffa749231e4317fc60e61e220f59d00415a64f03926de7db2e16a",
+      "interpretation": "A contract for the local posture alone, with one setting the operator may supply, held to a pattern and not required: unset, the host listens where its runtime does by default. It cites no profile data, demands no dependency and states no runtime, check, start refusal, emitter or step. Read whole, with nothing missing.",
+      "description": "A minimal evaluator's contract: a host that needs nothing it must be given, and reads an address to listen on when one is set. It carries no secret and no token of any registered profile, and it is the smallest contract an evaluator can emit that states a setting. Every other accept vector differs from it by addition."
     },
     {
       "id": "environment-contract-accept/profile-data",
@@ -2779,9 +2779,9 @@
       "home": "core",
       "kind": "accept",
       "file": "environment-contract-accept/profile-data.json",
-      "sha256": "bfc6d8edce98b3e2fec856a495af554a46547e5e6d27d0eb083479dfdeaba462",
-      "interpretation": "Read as profile data for profile example-host at version 1.0: two settings, one demand for a relational store, one check, one emitter and one step. The setting, the demand and the step that carry when apply only to a composition that selects store:relational; the constant port applies to every composition.",
-      "description": "Profile data, the second document of the format (section E3.2): what every host of one profile reads and offers, with the selections that make a composition need each entry. The full contract vector cites these bytes by digest."
+      "sha256": "9d85ca508f222b0f9125103118507f4b91d1a7b431415dbd78d05f90808bdf50",
+      "interpretation": "Read as profile data for profile example-host at version 1.0: six settings, six demands, one check, one start refusal, one emitter and one step. The store setting, the store demand and the step carry when and apply only to a composition that selects store:relational. The cache demand carries no when and applies to every composition, when APP_LOCK_MODE is set to shared; APP_CACHE_URL is required under the same condition. APP_BUNDLE takes the value single in the local posture and shared in production. SIGNING_KEY_SETTING is declared under the name a composition member gives, and the data's own name for it is an id only. The store and cache demands name the settings that carry them.",
+      "description": "Profile data, the second document of the format (section E3.2): what every host of one profile reads and offers, with the selections and setting values that make a composition need each entry. It carries the profile-only members of draft 0.2: a demand with no when, a condition on a demand and on a setting, carrying settings, a setting a composition names, a posture's value, a check whose document is its last line, and a start refusal. The full contract vector cites these bytes by digest."
     },
     {
       "id": "environment-contract-accept/full-contract",
@@ -2790,9 +2790,9 @@
       "home": "core",
       "kind": "accept",
       "file": "environment-contract-accept/full-contract.json",
-      "sha256": "fae3e626833813d333ad171062e606f7a9aac28b0385f9259e08301f16445323",
-      "interpretation": "Read whole, with its cited profile data verified: the file profile-data.json beside it hashes to the citation's digest, names example-host 1.0, and states check-settings and emit-container exactly as the contract does. Thirteen settings across three postures, seven dependencies, one identity registration, five grants, a runtime, four checks, one emitter and four steps, ordered by dependsOn, templates, grants and objects with no cycle.",
-      "description": "Every member of the format, each vocabulary token a contract can carry in at least one place, and each kind of installation step section E-A.1 lists: ordering, a bounded wait, a refresh, an operator's console step, grants with the privilege to write them, objects inside dependencies, an identity registration's detail, an equality between a run-time and a build-time value, a setting that must be absent in one posture, values set once, a generated secret, provenance and rules that differ by posture, a step after start, an expiring credential and a third party's act."
+      "sha256": "3fb8f059a2e79b328d140ace9848493c4b75467e9c9c8a69130a48b56d00f6ae",
+      "interpretation": "Read whole, with its cited profile data verified: the file profile-data.json beside it hashes to the citation's digest, names example-host 1.0, and states check-settings and emit-container exactly as the contract does. Seventeen settings across three postures, twelve dependencies, one identity registration, five grants, a runtime, five checks, one start refusal, one emitter and four steps, ordered by dependsOn, templates, conditions, grants and objects with no cycle. lock-cache is needed, and APP_CACHE_URL required, exactly when APP_LOCK_MODE is shared; APP_RELEASE_SIGNING_KEY is the declaration a composition's name gave the data's SIGNING_KEY_SETTING.",
+      "description": "Every member of the format, each vocabulary token a contract can carry in at least one place, and each kind of installation step section E-A.1 lists: ordering, a bounded wait, a refresh, an operator's console step, grants with the privilege to write them, objects inside dependencies, an identity registration's detail, an equality between a run-time and a build-time value, a setting that must be absent in one posture, values set once, a generated secret, provenance and rules that differ by posture, a step after start, an expiring credential and a third party's act. And each thing section E-A.5 lists: carrying settings, a condition on a requirement and on a dependency, the four dependency kinds draft 0.2 added, a posture's value, each place a check's document can start, and a start refusal."
     },
     {
       "id": "environment-contract-accept/unknown-members",
@@ -2801,7 +2801,7 @@
       "home": "core",
       "kind": "accept",
       "file": "environment-contract-accept/unknown-members.json",
-      "sha256": "75cf212738ed8991736b87f776672104d24ab73aef048d93df931c0a75ed62cd",
+      "sha256": "d8af8667335244e8b5bf06c99f36615b1b0e45338085b68f9128a319c67ee06b",
       "interpretation": "futureMember on the contract, priority on the setting and futureDemand on the demand are ignored on read and not re-emitted; the contract reads as the minimal evaluator's contract does.",
       "description": "Unknown members at three depths. Section E3.4's forward-compatibility rule: a reader that refuses any of them will break on the next additive member."
     },
@@ -2812,7 +2812,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/document-malformed.json",
-      "sha256": "0ea642400a86a6e6a1d9927a15608ea2c3382ab52ba6cb302a6c7025ec543075",
+      "sha256": "53162833beb0a56861df20793d2f6f00f909390992da377a5de01179c9810840",
       "reject": "document-malformed",
       "detect": "codec",
       "description": "Not well-formed JSON: the document ends inside its first setting. The floor of every reader."
@@ -2824,7 +2824,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/document-kind-invalid.json",
-      "sha256": "d4fec655c97815011872f541f0d1706d44f7f12201cfbb8c08982c7d40a83212",
+      "sha256": "b949d03a8d97b88a071259598326c58edbc735eb10645d488c93cb6f68c9e834",
       "reject": "document-kind-invalid",
       "detect": "codec",
       "description": "A kind that is neither of the format's two documents. A reader that read it anyway would be reading a document nobody specified."
@@ -2839,7 +2839,7 @@
       "sha256": "c260a15254a616f54678e5403af0815d092f724591d49902e1bcb781505d292d",
       "reject": "format-version-unsupported",
       "detect": "codec",
-      "description": "A well-formed format version the reader does not implement. A draft promises nothing across versions (section E2), so a reader of 0.1 refuses 1.0 rather than guessing."
+      "description": "A well-formed format version the reader does not implement. A draft promises nothing across versions (section E2), so a reader of 0.2 refuses 1.0 rather than guessing."
     },
     {
       "id": "environment-contract-reject/member-absent",
@@ -2848,7 +2848,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/member-absent.json",
-      "sha256": "e0cca3dd5a694c221d1382a00251d49774e3507df9c22d16075e146be1d86194",
+      "sha256": "731e22ee4da3ff064443aec287b6ff617171c613a94c0ea7849e0945413801e1",
       "reject": "member-absent",
       "detect": "codec",
       "description": "No demand member. A contract that says nothing about what must exist is not one that says nothing is needed; an empty dependencies array says that."
@@ -2860,7 +2860,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/member-type-invalid.json",
-      "sha256": "781fba95d1bf2f19fd64d29d3f7af4b7a2cf61986163a4aa7c230efa8564348f",
+      "sha256": "2a193a4941d2d1a71ac279d33d6a994f4a97270bf4cde7798de6a0fc078d58b8",
       "reject": "member-type-invalid",
       "detect": "codec",
       "description": "settings is an object, not an array."
@@ -2872,7 +2872,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/member-value-invalid.json",
-      "sha256": "d1f8825649a67f5615be2a6d1380ba512b450a951ee74ecb7657e2029af0b339",
+      "sha256": "679ae24e6a4b8b97a054f0e0bdb47c45b3457b753e17649211513c1afbe5ebc3",
       "reject": "member-value-invalid",
       "detect": "codec",
       "description": "A posture listed twice. Right type, wrong grammar."
@@ -2884,7 +2884,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/member-unexpected.json",
-      "sha256": "cbed692c3a715c44655f31976b48a5ce281efc64c798f0e48ee4b4d98300192e",
+      "sha256": "2851130bfd177ccc18486d46731001a63b8dac23bc0eb31a0eb197a8eab45d86",
       "reject": "member-unexpected",
       "detect": "codec",
       "description": "A value on a setting whose provenance is operator. A value belongs to a constant alone (section E4.1); anywhere else it is a default the format does not have, and a tool would apply it."
@@ -2896,7 +2896,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/vocabulary-token-unknown.json",
-      "sha256": "2e42d9f73c51c6809b31ff1993fd2e619e92d3718267afc06bfe19960fa1c43b",
+      "sha256": "f0481e4983e468c3d6a4e01ee3e096b8a12d90ef53e319485c67736aac635066",
       "reject": "vocabulary-token-unknown",
       "detect": "codec",
       "description": "An actor outside the closed vocabulary. A profile may not add one (section E10.2); the fourth actor, thirdParty, was added by the format."
@@ -2908,7 +2908,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/id-duplicate.json",
-      "sha256": "f0b16f7be7e6c02808e89b168ece3e612d3b5d37444075534b5735389ae0c2a5",
+      "sha256": "87bdff6fa25e5dd42aa9f55452ac1aff2f663417f0562ccad5e20063b0e565de",
       "reject": "id-duplicate",
       "detect": "codec",
       "description": "Two settings of one name. A reference to it would resolve to either."
@@ -2920,7 +2920,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/reference-unresolved.json",
-      "sha256": "a93d5cbaaab6ae28feeeb3cdec1e832a5c24f6929f097f93d508ecfb3b180f80",
+      "sha256": "882edad02835ee73e8015f5c3b7b1ad13a8d311dcf9d0989dfe4d5948ceaaa4d",
       "reject": "reference-unresolved",
       "detect": "codec",
       "description": "dependsOn names a setting the contract does not state."
@@ -2932,7 +2932,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/dependency-cycle.json",
-      "sha256": "8838e866a153d008a0b0aa07a5ffe48f8baed5edd88c7bcd9c6065ed3d884fc3",
+      "sha256": "18bb4749c745a46f66076a6c77260d34ba1575ceaf3620158f305ab61d79e178",
       "reject": "dependency-cycle",
       "detect": "codec",
       "description": "Two derived settings, each equal to the other. Each reference is well formed and resolves; only the order they make is impossible."
@@ -2944,7 +2944,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/rule-invalid.json",
-      "sha256": "4e6b2b35bdd8f7475d7abd299b43aec895a99149a85e88223dd6fd9216dd418b",
+      "sha256": "e53320e3d0a2c3d23f6c585be0774e8bfbd813544aac895740bc00a9cde7563f",
       "reject": "rule-invalid",
       "detect": "codec",
       "description": "A pattern with an unclosed bracket, which no I-Regexp reader can compile."
@@ -2956,7 +2956,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/postcondition-invalid.json",
-      "sha256": "9eb5d8f21d23b488a38ada8f91358bbddc59e15160c6b23e07ee11e49c388dfd",
+      "sha256": "1983399957059801a59bc5cbee6eeab437b288ca08dbe4b831a006dbdf009416",
       "reject": "postcondition-invalid",
       "detect": "codec",
       "description": "A wait beside set. A wait polls a check; there is nothing here to poll."
@@ -2968,7 +2968,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/secret-value-present.json",
-      "sha256": "ccd3edc4f35b3300df9f93a4b478f24308fa90bee722b3b0d01033f260b9ccae",
+      "sha256": "946c6dad1cf70ebe1fa860105613056113ae4feb3346ef74d66a5b735fe9b510",
       "reject": "secret-value-present",
       "detect": "codec",
       "description": "A secret carrying its value. A contract is published with the application (section E4.3), and a reader that read past this would be holding the secret."
@@ -2980,7 +2980,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/check-command-invalid.json",
-      "sha256": "46c2aca4a78a636fff7076b46b2f1a3fcd1b883bb6d6b1c6fbfc10b624456776",
+      "sha256": "912eace71cea4f9317630614df508386bdace9bbf633cbff2cc7925ab885bc60",
       "reject": "check-command-invalid",
       "detect": "codec",
       "description": "args as one string, which is the shell form section E7.1 rules out. The same words as an array are accepted."
@@ -2992,7 +2992,7 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/check-exits-invalid.json",
-      "sha256": "07feb53321c919d0d491336c9d8f66b00f30e4bc00d078f9f9d4fd63fedd72d6",
+      "sha256": "4f5aa22ebcc89160b55921bc966ba743605218bf621ece87263d67a5ebec08f2",
       "reject": "check-exits-invalid",
       "detect": "codec",
       "description": "A check that never says what exit code 0 means, so a reader could not tell a pass from an unstated code."
@@ -3004,10 +3004,154 @@
       "home": "core",
       "kind": "reject",
       "file": "environment-contract-reject/profile-citation-mismatch.json",
-      "sha256": "f10df99e0b409ece82a4336ad40010cefcee402a50b0035bae97eeb5cece0b1a",
+      "sha256": "5406369a54d53b5bc5e3a54505cfeca407fed6615ea1fa4f028b907aa15b8407",
       "reject": "profile-citation-mismatch",
       "detect": "codec",
       "description": "A citation of the accept family's profile data whose digest is not the file's. The file is otherwise exactly what the full contract cites, so only the digest is wrong."
+    },
+    {
+      "id": "environment-contract-reject/format-version-previous-draft",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/format-version-previous-draft.json",
+      "sha256": "a0f47d1d435bc182a3ad656e7fdd1d15293b85a5a0963b5724fc99dbe3aca1d0",
+      "reject": "format-version-unsupported",
+      "detect": "codec",
+      "description": "A contract that is well formed at draft 0.1, and says so. A reader of 0.2 refuses it rather than reading it under either draft's rules (section E2.1); its writer moves it by writing 0.2."
+    },
+    {
+      "id": "environment-contract-reject/carried-by-unresolved",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/carried-by-unresolved.json",
+      "sha256": "9444ee6c8324a22e7de5bcc473ab599f46131d496c17d6346ea95fd280e51f36",
+      "reject": "reference-unresolved",
+      "detect": "codec",
+      "description": "A dependency whose carriedBy names a setting the contract does not state. A tool would look for the dependency's address in a setting nobody was asked for."
+    },
+    {
+      "id": "environment-contract-reject/condition-unresolved",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/condition-unresolved.json",
+      "sha256": "28e639d0522dab4258e466e02fa1ad617045c01c72195c28880cda6a4fed9454",
+      "reject": "reference-unresolved",
+      "detect": "codec",
+      "description": "A setting required when another holds a value, naming a setting the contract does not state. The condition could never be judged, so the requirement could never be."
+    },
+    {
+      "id": "environment-contract-reject/condition-names-named-setting",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/condition-names-named-setting.json",
+      "sha256": "2a1d19c632c028ad3b830149ad4aa1587a99773df4198bac6347dbde783ca5c3",
+      "reject": "reference-unresolved",
+      "detect": "codec",
+      "description": "Profile data whose demand applies when a setting holds a value, naming a setting whose name a composition gives (section E10.5). A composition may give it several names, and the data cannot say which one the condition would read."
+    },
+    {
+      "id": "environment-contract-reject/condition-cycle",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/condition-cycle.json",
+      "sha256": "0f2e21fc2e7ce5d256e5825c81a56c70e6c10b2bd0925ce2d2b5af93e89f8eb7",
+      "reject": "dependency-cycle",
+      "detect": "codec",
+      "description": "Two settings, each required when the other holds a value. Each condition is well formed and resolves; only the order they make is impossible, since each value must be known before the other's requirement can be."
+    },
+    {
+      "id": "environment-contract-reject/condition-over-secret",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/condition-over-secret.json",
+      "sha256": "a352ca9fc04dcafa6c60cc46f721aba3a11c56b9be1ebb63c50d938a5b9fd1ac",
+      "reject": "secret-value-present",
+      "detect": "codec",
+      "description": "A setting required when a secret holds a particular value. The condition's values are candidate values of the secret, and judging it would need the secret read (section E4.3)."
+    },
+    {
+      "id": "environment-contract-reject/variant-value-on-secret",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/variant-value-on-secret.json",
+      "sha256": "54cd323a9e1114a002dee1ccbd428cf4a57ba12e410c4c79370ef31d5b4ba403",
+      "reject": "secret-value-present",
+      "detect": "codec",
+      "description": "A secret whose posture variant states the value it takes in that posture. A value in a variant is a value in the document, which a published contract must not carry (section E4.3)."
+    },
+    {
+      "id": "environment-contract-reject/condition-values-repeated",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/condition-values-repeated.json",
+      "sha256": "05166c4f0719e15cae31586c0fb30625cf6db10cdbb13996982066d71546975e",
+      "reject": "member-value-invalid",
+      "detect": "codec",
+      "description": "A condition listing one value twice. Right type, wrong grammar: the values are a set, and a repeated one says nothing a reader could act on."
+    },
+    {
+      "id": "environment-contract-reject/required-when-beside-required",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/required-when-beside-required.json",
+      "sha256": "d3dfb56d79550bf7f5aa4d8aaf249e96d852ef391d557f64e5f7f5a279124728",
+      "reject": "member-unexpected",
+      "detect": "codec",
+      "description": "A setting with a condition under which it is required, and no required false, so it is already required. The condition belongs to an optional setting alone (section E4.1)."
+    },
+    {
+      "id": "environment-contract-reject/start-on-text",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/start-on-text.json",
+      "sha256": "23fe7b3bb6a0df0e695997ee1c1071a62ad54b0a4a3cc1faae1645cfe1b9d576",
+      "reject": "member-unexpected",
+      "detect": "codec",
+      "description": "A check printing text, saying where its document starts. Only a JSON document has a start to find (section E7.1)."
+    },
+    {
+      "id": "environment-contract-reject/named-by-in-contract",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/named-by-in-contract.json",
+      "sha256": "4010a6c2e859903baa5c4488b722cfe62523c6f9f54d94a0d084d39feb851169",
+      "reject": "member-unexpected",
+      "detect": "codec",
+      "description": "A contract setting that still says which composition member names it. By the time a contract exists, every name has been given (section E10.5)."
+    },
+    {
+      "id": "environment-contract-reject/start-refusal-code-zero",
+      "family": "environment-contract-reject",
+      "profile": "environment-contract",
+      "home": "core",
+      "kind": "reject",
+      "file": "environment-contract-reject/start-refusal-code-zero.json",
+      "sha256": "ee78213561ff8c327fb57a496a9a1eb9c30ea4b866de3d1c730e885a45a30c59",
+      "reject": "check-exits-invalid",
+      "detect": "codec",
+      "description": "A start refusal on exit code 0, which every check reads as its own answer. A refusal that exited 0 would read as a pass (section E7.4)."
     }
   ]
 }

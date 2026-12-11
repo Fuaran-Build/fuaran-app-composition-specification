@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fuaran.com/app-composition/v1/environment-contract.schema.json",
   "title": "Environment contract and profile data",
-  "description": "ENVIRONMENT_CONTRACT_WIRE.md sections E3 to E8, at the draft revision the document's head states. STRUCTURAL ONLY and subordinate to the normative text. What this schema cannot express and the text can: member ORDER (section E3.4), id uniqueness across a document and that every reference resolves to an id of the right kind (section E3.3), that a posture key or entry names a posture the contract states (section E4.5), the members present only under a condition (sections E4.1, E4.5), that a rule and a postcondition carry exactly one form (sections E5, E8.2), the template grammar (section E5.1), the I-Regexp grammar of a pattern, that the order has no cycle (section E8.3), that a check's exits name code 0 and no code twice (section E7.1), and everything about cited profile data (section E10.4). It describes what a conformant WRITER emits: the accept vector carrying unknown members, and every reject vector, are deliberately outside it.",
+  "description": "ENVIRONMENT_CONTRACT_WIRE.md sections E3 to E8 and E10.5, at the draft revision the document's head states. STRUCTURAL ONLY and subordinate to the normative text. What this schema cannot express and the text can: member ORDER (section E3.4), id uniqueness across a document and that every reference resolves to an id of the right kind (section E3.3), that a posture key or entry names a posture the contract states (section E4.5), the members present only under a condition (sections E4.1, E4.5, E7.1), that no secret's value appears in a variant or a condition (section E4.3), that a condition's values are distinct (section E4.8), that a rule and a postcondition carry exactly one form (sections E5, E8.2), the template grammar (section E5.1), the I-Regexp grammar of a pattern, that the order has no cycle (section E8.3), that a check's exits name code 0 and no code twice (section E7.1), that start refusals name no code twice (section E7.4), and everything about cited profile data (section E10.4). It describes what a conformant WRITER emits: the accept vector carrying unknown members, and every reject vector, are deliberately outside it.",
   "oneOf": [{ "$ref": "#/$defs/contract" }, { "$ref": "#/$defs/profileData" }],
 
   "$defs": {
@@ -21,7 +21,20 @@
     "takesEffect": { "type": "string", "enum": ["start", "read", "refresh"] },
     "dependencyKind": {
       "type": "string",
-      "enum": ["relationalStore", "blobStore", "secretStore", "keyStore", "messageQueue", "cache", "externalSource", "packageSource"]
+      "enum": [
+        "relationalStore",
+        "blobStore",
+        "secretStore",
+        "keyStore",
+        "messageQueue",
+        "cache",
+        "externalSource",
+        "packageSource",
+        "vectorStore",
+        "inferenceService",
+        "embeddingService",
+        "sink"
+      ]
     },
     "reach": { "type": "string", "enum": ["public", "restricted", "private"] },
     "objectKind": { "type": "string", "enum": ["principal", "namespace", "container", "key", "slot"] },
@@ -29,6 +42,7 @@
     "packaging": { "type": "string", "enum": ["package", "container"] },
     "needs": { "type": "string", "enum": ["settings", "running"] },
     "printFormat": { "type": "string", "enum": ["text", "json"] },
+    "documentStart": { "type": "string", "enum": ["whole", "lastLine", "fromOpeningLine"] },
     "exitMeaning": { "type": "string", "enum": ["pass", "fail", "inconclusive"] },
     "stage": { "type": "string", "enum": ["beforeStart", "afterStart"] },
 
@@ -43,6 +57,7 @@
         "settings": { "type": "array", "items": { "$ref": "#/$defs/setting" } },
         "demand": { "$ref": "#/$defs/demand" },
         "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "startRefusals": { "$ref": "#/$defs/startRefusals" },
         "emitters": { "type": "array", "items": { "$ref": "#/$defs/emitter" } },
         "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
       }
@@ -57,10 +72,14 @@
         "profileVersion": { "$ref": "#/$defs/id" },
         "settings": {
           "type": "array",
-          "items": { "allOf": [{ "$ref": "#/$defs/setting" }], "properties": { "when": { "$ref": "#/$defs/selectors" } } }
+          "items": {
+            "allOf": [{ "$ref": "#/$defs/setting" }],
+            "properties": { "when": { "$ref": "#/$defs/selectors" }, "namedBy": { "type": "string", "minLength": 1 } }
+          }
         },
         "demands": { "type": "array", "items": { "$ref": "#/$defs/profileDemand" } },
         "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "startRefusals": { "$ref": "#/$defs/startRefusals" },
         "emitters": { "type": "array", "items": { "$ref": "#/$defs/emitter" } },
         "steps": {
           "type": "array",
@@ -70,11 +89,13 @@
     },
     "profileDemand": {
       "type": "object",
-      "required": ["when", "kind", "purpose"],
+      "required": ["kind", "purpose"],
       "properties": {
         "when": { "$ref": "#/$defs/selectors" },
+        "appliesWhen": { "$ref": "#/$defs/condition" },
         "kind": { "$ref": "#/$defs/dependencyKind" },
-        "purpose": { "$ref": "#/$defs/prose" }
+        "purpose": { "$ref": "#/$defs/prose" },
+        "carriedBy": { "$ref": "#/$defs/settingNames" }
       }
     },
     "profileCitation": {
@@ -97,6 +118,7 @@
         "scope": { "$ref": "#/$defs/scope" },
         "required": { "type": "boolean" },
         "whenUnset": { "$ref": "#/$defs/prose" },
+        "requiredWhen": { "$ref": "#/$defs/condition" },
         "provenance": { "$ref": "#/$defs/provenance" },
         "value": { "type": "string" },
         "secret": { "$ref": "#/$defs/secret" },
@@ -125,10 +147,20 @@
         "absent": { "const": true },
         "required": { "type": "boolean" },
         "provenance": { "$ref": "#/$defs/provenance" },
+        "value": { "type": "string" },
         "actor": { "$ref": "#/$defs/actor" },
         "rule": { "$ref": "#/$defs/rule" }
       }
     },
+    "condition": {
+      "type": "object",
+      "required": ["setting", "values"],
+      "properties": {
+        "setting": { "$ref": "#/$defs/id" },
+        "values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "settingNames": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
     "rule": {
       "type": "object",
       "minProperties": 1,
@@ -158,8 +190,10 @@
         "kind": { "$ref": "#/$defs/dependencyKind" },
         "purpose": { "$ref": "#/$defs/prose" },
         "postures": { "$ref": "#/$defs/postures" },
+        "appliesWhen": { "$ref": "#/$defs/condition" },
         "reach": { "$ref": "#/$defs/reach" },
         "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } },
+        "carriedBy": { "$ref": "#/$defs/settingNames" },
         "actor": { "$ref": "#/$defs/actor" },
         "dependsOn": { "$ref": "#/$defs/ids" }
       }
@@ -246,7 +280,11 @@
     "prints": {
       "type": "object",
       "required": ["format", "describes"],
-      "properties": { "format": { "$ref": "#/$defs/printFormat" }, "describes": { "$ref": "#/$defs/prose" } }
+      "properties": {
+        "format": { "$ref": "#/$defs/printFormat" },
+        "start": { "$ref": "#/$defs/documentStart" },
+        "describes": { "$ref": "#/$defs/prose" }
+      }
     },
     "exit": {
       "type": "object",
@@ -254,6 +292,15 @@
       "properties": {
         "code": { "type": "integer", "minimum": 0, "maximum": 255 },
         "means": { "$ref": "#/$defs/exitMeaning" },
+        "says": { "$ref": "#/$defs/prose" }
+      }
+    },
+    "startRefusals": { "type": "array", "items": { "$ref": "#/$defs/startRefusal" } },
+    "startRefusal": {
+      "type": "object",
+      "required": ["code", "says"],
+      "properties": {
+        "code": { "type": "integer", "minimum": 1, "maximum": 255 },
         "says": { "$ref": "#/$defs/prose" }
       }
     },

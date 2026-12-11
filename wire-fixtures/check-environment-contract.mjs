@@ -88,7 +88,9 @@ const typeOf = (v) =>
   v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v === "number" ? "number" : typeof v;
 const isObj = (v) => typeOf(v) === "object";
 
-export const SUPPORTED_FORMAT = "0.1";
+// The one draft this reader implements. A document at any other version,
+// the earlier draft 0.1 included, is refused (section E2.1).
+export const SUPPORTED_FORMAT = "0.2";
 
 export function makeReader(doc) {
   const vocab = vocabulariesOf(doc);
@@ -173,12 +175,13 @@ export function makeReader(doc) {
     if (!/^[0-9]+\.[0-9]+$/.test(d.formatVersion)) refuse("member-value-invalid", "$.formatVersion");
     if (d.formatVersion !== SUPPORTED_FORMAT) refuse("format-version-unsupported", "$.formatVersion");
 
-    const ids = new Map(); // id -> { kind, sub }
+    const ids = new Map(); // id -> { kind, sub, secret }
     const refs = []; // { from, to, kinds, edge, where }
-    const addId = (id, kind, where, sub) => {
+    const conditioned = []; // { to, where }: settings a condition names, which must not be secrets
+    const addId = (id, kind, where, sub, secret = false) => {
       if (typeof id !== "string" || !id.length) refuse("member-value-invalid", where);
       if (ids.has(id)) refuse("id-duplicate", where);
-      ids.set(id, { kind, sub });
+      ids.set(id, { kind, sub, secret });
     };
     const ref = (from, to, kinds, edge, where) => refs.push({ from, to, kinds, edge, where });
 
@@ -213,34 +216,63 @@ export function makeReader(doc) {
       for (const to of list ?? []) ref(owner, to, null, true, where);
     };
 
+    // A template's references and a condition's setting name a setting the
+    // document declares BY NAME; one that carries namedBy has no name here
+    // to expand or compare (section E3.3, E10.5).
+    const NAMED_IN_TEXT = ["setting:declared"];
+
+    // Section E4.8: one setting's name and the values that make it hold. The
+    // setting is a dependency of the entry carrying the condition, so a loop
+    // through conditions is a dependency cycle.
+    const condition = (c, owner, where) => {
+      shape(c, "condition", where);
+      nonEmpty(c.values, `${where}.values`);
+      if (new Set(c.values).size !== c.values.length) refuse("member-value-invalid", `${where}.values`);
+      ref(owner, c.setting, NAMED_IN_TEXT, true, `${where}.setting`);
+      conditioned.push({ to: c.setting, where });
+    };
+    const carriedBy = (list, where) => {
+      if (list === undefined) return;
+      nonEmpty(list, where);
+      for (const n of list) ref(null, n, ["setting"], false, where);
+    };
+
     const rule = (r, owner, where) => {
       const forms = ["pattern", "equals", "check"].filter((f) => f in r);
       if (forms.length !== 1) refuse("rule-invalid", where);
       shape(r, "rule", where);
       if (r.pattern !== undefined) iRegexp(r.pattern, `${where}.pattern`);
-      if (r.equals !== undefined) for (const n of template(r.equals, "rule-invalid", `${where}.equals`)) ref(owner, n, ["setting"], true, where);
+      if (r.equals !== undefined) for (const n of template(r.equals, "rule-invalid", `${where}.equals`)) ref(owner, n, NAMED_IN_TEXT, true, where);
       if (r.check !== undefined) ref(owner, r.check, ["check"], false, where);
     };
 
     const setting = (s, where) => {
       shape(s, "setting", where);
-      addId(s.name, "setting", `${where}.name`);
+      if ("namedBy" in s) {
+        if (isContract) refuse("member-unexpected", `${where}.namedBy`);
+        if (typeof s.namedBy !== "string") refuse("member-type-invalid", `${where}.namedBy`);
+        if (!s.namedBy.length) refuse("member-value-invalid", `${where}.namedBy`);
+      }
+      addId(s.name, "setting", `${where}.name`, "namedBy" in s ? "named" : "declared", s.secret !== undefined);
       const owner = s.name;
       for (const [m, v] of [["scope", "scope"], ["provenance", "provenance"], ["actor", "actor"], ["lifetime", "lifetime"], ["takesEffect", "takesEffect"]]) {
         tok(s[m], v, `${where}.${m}`);
       }
       if (s.secret !== undefined) {
         shape(s.secret, "secret", `${where}.secret`);
-        for (const n of template(s.secret.slot, "member-value-invalid", `${where}.secret.slot`)) ref(owner, n, ["setting"], true, where);
+        for (const n of template(s.secret.slot, "member-value-invalid", `${where}.secret.slot`)) ref(owner, n, NAMED_IN_TEXT, true, where);
         const constantSomewhere =
           s.provenance === "constant" || Object.values(s.byPosture ?? {}).some((v) => isObj(v) && v.provenance === "constant");
-        if ("value" in s || constantSomewhere) refuse("secret-value-present", where);
+        const valueSomewhere = Object.values(s.byPosture ?? {}).some((v) => isObj(v) && "value" in v);
+        if ("value" in s || constantSomewhere || valueSomewhere) refuse("secret-value-present", where);
       }
       if ("value" in s && s.provenance !== "constant") refuse("member-unexpected", `${where}.value`);
       if (s.provenance === "constant" && !("value" in s)) refuse("member-absent", `${where}.value`);
       if (s.provenance === "generated" && s.secret === undefined) refuse("member-absent", `${where}.secret`);
       if (s.provenance === "derived" && s.rule?.equals === undefined) refuse("rule-invalid", `${where}.rule`);
       if ("whenUnset" in s && s.required !== false) refuse("member-unexpected", `${where}.whenUnset`);
+      if ("requiredWhen" in s && s.required !== false) refuse("member-unexpected", `${where}.requiredWhen`);
+      if (s.requiredWhen !== undefined) condition(s.requiredWhen, owner, `${where}.requiredWhen`);
       if (s.lifetime === "expiring" && !("expiryCheck" in s)) refuse("member-absent", `${where}.expiryCheck`);
       if ("expiryCheck" in s && s.lifetime !== "expiring") refuse("member-unexpected", `${where}.expiryCheck`);
       if (s.takesEffect === "refresh" && !("refreshStep" in s)) refuse("member-absent", `${where}.refreshStep`);
@@ -283,6 +315,8 @@ export function makeReader(doc) {
       tok(c.needs, "needs", `${where}.needs`);
       shape(c.prints, "prints", `${where}.prints`);
       tok(c.prints.format, "printFormat", `${where}.prints.format`);
+      tok(c.prints.start, "documentStart", `${where}.prints.start`);
+      if ("start" in c.prints && c.prints.format !== "json") refuse("member-unexpected", `${where}.prints.start`);
       exits(c.exits, `${where}.exits`);
       postures(c.postures, `${where}.postures`);
     };
@@ -316,6 +350,12 @@ export function makeReader(doc) {
 
     (d.settings ?? []).forEach((s, i) => setting(s, `$.settings[${i}]`));
     (d.checks ?? []).forEach((c, i) => check(c, `$.checks[${i}]`));
+    if (d.startRefusals !== undefined) {
+      // Section E7.4: the codes a refused start exits with, once for the entry point.
+      d.startRefusals.forEach((x, i) => shape(x, "startRefusal", `$.startRefusals[${i}]`));
+      const codes = d.startRefusals.map((x) => x.code);
+      if (new Set(codes).size !== codes.length || codes.some((c) => c < 1 || c > 255)) refuse("check-exits-invalid", "$.startRefusals");
+    }
     (d.emitters ?? []).forEach((e, i) => emitter(e, `$.emitters[${i}]`));
     (d.steps ?? []).forEach((s, i) => step(s, `$.steps[${i}]`));
 
@@ -331,6 +371,8 @@ export function makeReader(doc) {
         tok(x.actor, "actor", `${at}.actor`);
         postures(x.postures, `${at}.postures`);
         dependsOn(x.id, x.dependsOn, `${at}.dependsOn`);
+        if (x.appliesWhen !== undefined) condition(x.appliesWhen, x.id, `${at}.appliesWhen`);
+        carriedBy(x.carriedBy, `${at}.carriedBy`);
         (x.objects ?? []).forEach((o, j) => {
           const ot = `${at}.objects[${j}]`;
           shape(o, "object", ot);
@@ -338,7 +380,7 @@ export function makeReader(doc) {
           tok(o.kind, "objectKind", `${ot}.kind`);
           tok(o.actor, "actor", `${ot}.actor`);
           tok(o.lifetime, "lifetime", `${ot}.lifetime`);
-          for (const n of template(o.name, "member-value-invalid", `${ot}.name`)) ref(o.id, n, ["setting"], true, ot);
+          for (const n of template(o.name, "member-value-invalid", `${ot}.name`)) ref(o.id, n, NAMED_IN_TEXT, true, ot);
           ref(o.id, x.id, ["dependency"], true, ot);
         });
       });
@@ -348,11 +390,11 @@ export function makeReader(doc) {
         addId(x.id, "identity", `${at}.id`);
         tok(x.actor, "actor", `${at}.actor`);
         postures(x.postures, `${at}.postures`);
-        if (x.audience !== undefined) for (const n of template(x.audience, "member-value-invalid", `${at}.audience`)) ref(x.id, n, ["setting"], true, at);
+        if (x.audience !== undefined) for (const n of template(x.audience, "member-value-invalid", `${at}.audience`)) ref(x.id, n, NAMED_IN_TEXT, true, at);
         (x.redirects ?? []).forEach((r, j) => {
           shape(r, "redirect", `${at}.redirects[${j}]`);
           tok(r.flow, "flow", `${at}.redirects[${j}].flow`);
-          for (const n of template(r.uri, "member-value-invalid", `${at}.redirects[${j}].uri`)) ref(x.id, n, ["setting"], true, at);
+          for (const n of template(r.uri, "member-value-invalid", `${at}.redirects[${j}].uri`)) ref(x.id, n, NAMED_IN_TEXT, true, at);
         });
         (x.groups ?? []).forEach((g, j) => {
           shape(g, "group", `${at}.groups[${j}]`);
@@ -383,6 +425,8 @@ export function makeReader(doc) {
         shape(x, "profileDemand", at);
         nonEmpty(x.when, `${at}.when`);
         tok(x.kind, "dependencyKind", `${at}.kind`);
+        if (x.appliesWhen !== undefined) condition(x.appliesWhen, null, `${at}.appliesWhen`);
+        carriedBy(x.carriedBy, `${at}.carriedBy`);
       });
       if (!d.profile.length) refuse("member-value-invalid", "$.profile");
     }
@@ -395,6 +439,9 @@ export function makeReader(doc) {
         (r.kinds === null || r.kinds.includes(target.kind) || r.kinds.includes(`${target.kind}:${target.sub}`));
       if (!fits) refuse("reference-unresolved", r.where);
     }
+    // A condition over a secret would put the secret's candidate values in the
+    // document and need its value read to judge (section E4.3).
+    for (const c of conditioned) if (ids.get(c.to)?.secret) refuse("secret-value-present", c.where);
     const edges = new Map();
     for (const r of refs) if (r.edge && r.from !== null) (edges.get(r.from) ?? edges.set(r.from, []).get(r.from)).push(r.to);
     const state = new Map();
@@ -623,7 +670,25 @@ export function checkEnvironmentContract({ repo, here, core, manifest }) {
     if (v.kind !== "accept" && v.kind !== "reject") fail(`${v.id}: kind ${v.kind}; this family carries accept and reject vectors only`);
     if (v.kind === "accept" && got.ok && /minimal-evaluator$/.test(v.id)) {
       minimal++;
-      if (got.doc.kind !== "environmentContract" || "profile" in got.doc) fail(`${v.id}: the minimal evaluator's contract must be a contract citing no profile data`);
+      // What a host that needs nothing but its settings states, and no more:
+      // settings only, none of them a secret and none of them required.
+      const c = got.doc;
+      if (c.kind !== "environmentContract" || "profile" in c) fail(`${v.id}: the minimal evaluator's contract must be a contract citing no profile data`);
+      else {
+        const extra = [
+          c.demand.runtime !== undefined && "a runtime",
+          c.demand.dependencies.length && "a dependency",
+          (c.demand.identities ?? []).length && "an identity registration",
+          (c.demand.grants ?? []).length && "a grant",
+          c.checks.length && "a check",
+          (c.startRefusals ?? []).length && "a start refusal",
+          (c.emitters ?? []).length && "an emitter",
+          (c.steps ?? []).length && "a step",
+          c.settings.some((s) => s.secret !== undefined) && "a secret",
+          c.settings.some((s) => s.required !== false) && "a required setting",
+        ].filter(Boolean);
+        for (const e of extra) fail(`${v.id}: the minimal evaluator's contract states ${e}; it states settings only, none of them needed`);
+      }
     }
   }
   if (minimal !== 1) fail(`the ${PROFILE} accept family carries ${minimal} minimal evaluator's contract(s), and must carry one`);

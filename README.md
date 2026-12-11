@@ -71,8 +71,9 @@ only place that list can live is that specification's own manifest.
   the evidence it was promoted on.
 - **Stating what a deployment needs?** [`ENVIRONMENT_CONTRACT_WIRE.md`](ENVIRONMENT_CONTRACT_WIRE.md)
   specifies the environment contract: the settings an application reads, where each value comes from,
-  what must exist around it, who acts, and the checks that tell whether it holds. It is a DRAFT at 0.1,
-  and §E2 says what promotes it.
+  what must exist around it, who acts, and the checks that tell whether it holds. It is a DRAFT at 0.2,
+  §E2 says what promotes it and what a reader does with a 0.1 document, and Appendix E-B lists what
+  changed from 0.1.
 - **Wondering why a shape is the way it is?** Appendix B. It is non-normative.
 
 ## Verify
@@ -94,7 +95,7 @@ perturbed copies and required to go red.
 ## Status
 
 **Format version 1.** **Ladder version 1.** `module-authoring` **profile version 1.1.**
-`environment-contract` **format 0.1, a draft.** Each placement
+`environment-contract` **format 0.2, a draft.** Each placement
 profile states its own version, and a vocabulary profile is versioned where it is published. The
 numbers move independently, for the reason §10.3 gives. The specification is self-contained: §1–§12
 and Appendix A reference nothing outside this directory except §8.5's pointer to where a registered

@@ -2,9 +2,9 @@
   "specification": "app-composition-wire",
   "coreVersion": 1,
   "profile": "environment-contract",
-  "profileVersion": "0.1",
+  "profileVersion": "0.2",
   "status": "draft",
-  "note": "The machine-readable rendering of ENVIRONMENT_CONTRACT_WIRE.md sections E3 to E9. A DOCUMENT profile, not an evaluator profile: it registers no placement, declares no runtime facet and names no evaluator, so it carries no facets block, no facet families and no vocabularyBy reference. Its vocabularies are this document's own and closed (section E10.2): a profile fills a contract in with its own settings, selectors and terms, and never adds a token here. A DRAFT at 0.1: section E2 states what that promises and what promotes it.",
+  "note": "The machine-readable rendering of ENVIRONMENT_CONTRACT_WIRE.md sections E3 to E9. A DOCUMENT profile, not an evaluator profile: it registers no placement, declares no runtime facet and names no evaluator, so it carries no facets block, no facet families and no vocabularyBy reference. Its vocabularies are this document's own and closed (section E10.2): a profile fills a contract in with its own settings, selectors and terms, and never adds a token here. A DRAFT at 0.2: section E2 states what that promises and what promotes it, and section E2.1 that a reader of 0.2 refuses a 0.1 document under format-version-unsupported.",
   "documentKinds": ["environmentContract", "environmentProfile"],
   "vocabularies": {
     "posture": ["local", "demo", "production"],
@@ -21,7 +21,11 @@
       "messageQueue",
       "cache",
       "externalSource",
-      "packageSource"
+      "packageSource",
+      "vectorStore",
+      "inferenceService",
+      "embeddingService",
+      "sink"
     ],
     "reach": ["public", "restricted", "private"],
     "objectKind": ["principal", "namespace", "container", "key", "slot"],
@@ -29,6 +33,7 @@
     "packaging": ["package", "container"],
     "needs": ["settings", "running"],
     "printFormat": ["text", "json"],
+    "documentStart": ["whole", "lastLine", "fromOpeningLine"],
     "exitMeaning": ["pass", "fail", "inconclusive"],
     "stage": ["beforeStart", "afterStart"]
   },

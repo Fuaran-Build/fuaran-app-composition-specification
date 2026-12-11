@@ -1,7 +1,8 @@
 # Environment-contract wire specification
 
-**DRAFT. Contract format 0.1.** Sections §E1 to §E10 are **normative** for this draft, and §E2 says what a
-draft promises and what promotes it. Appendix E-A is not normative.
+**DRAFT. Contract format 0.2.** Sections §E1 to §E10 are **normative** for this draft, and §E2 says what a
+draft promises, what promotes it, and what a reader of this draft does with a document of the one before.
+Appendices E-A and E-B are not normative; Appendix E-B lists what changed from draft 0.1, member by member.
 
 A composition says what an application is made of ([`APP_COMPOSITION_WIRE.md`](APP_COMPOSITION_WIRE.md)),
 and it deliberately says nothing about where the application runs or what it must be given there
@@ -13,9 +14,9 @@ without reading an evaluator's documentation.
 
 | | |
 |---|---|
-| Contract format version | 0.1 |
+| Contract format version | 0.2 |
 | Profile | `environment-contract` |
-| Profile version | 0.1 |
+| Profile version | 0.2 |
 | Status | Draft |
 
 ## Shared conventions
@@ -39,17 +40,21 @@ inherited unchanged rather than restated. This document states **no exception** 
    profile reads and offers, for a contract to be resolved from.
 2. A **setting** and its members (§E4): its name and prose form, its provenance, whether it is a secret,
    what it depends on, who supplies it, its checkable rule, its lifetime, when a change to it takes
-   effect, and how any of those differ by posture.
-3. The closed grammar of a **checkable rule** (§E5): a pattern, an equality with a value derived from
+   effect, how any of those differ by posture, and the value it takes in a posture.
+3. The closed **condition** over one setting's value (§E4.8), which makes a setting required or a
+   dependency needed.
+4. The closed grammar of a **checkable rule** (§E5): a pattern, an equality with a value derived from
    other settings, or the id of a check the host runs.
-4. The **environment demand** (§E6): the dependencies a deployment needs by kind, the objects inside
-   them, the identity registrations, the grants, and the runtime.
-5. A **host check** and an **emitter** (§E7): an argument vector for the application's own entry point,
-   what it prints, and what each exit code means; and what a reader may run.
-6. A **step** (§E8): an act with an actor, an instruction and a postcondition, ordered by what it
+5. The **environment demand** (§E6): the dependencies a deployment needs by kind, the settings that carry
+   each, the objects inside them, the identity registrations, the grants, and the runtime.
+6. A **host check** and an **emitter** (§E7): an argument vector for the application's own entry point,
+   what it prints and where its document starts, and what each exit code means; the codes with which the
+   entry point refuses to start; what a reader may run; and the order a reader judges in.
+7. A **step** (§E8): an act with an actor, an instruction and a postcondition, ordered by what it
    depends on.
-7. The **refusal classes** a reader owes (§E9).
-8. What an evaluator's profile **may and may not** state in this format (§E10).
+8. The **refusal classes** a reader owes (§E9).
+9. What an evaluator's profile **may and may not** state in this format (§E10), including a setting whose
+   name a composition gives.
 
 ### §E1.2 What this does not specify
 
@@ -58,8 +63,8 @@ inherited unchanged rather than restated. This document states **no exception** 
   (§E8). How a tool performs it, how a dependency kind is provided by a particular platform, and how a
   tool probes that an object exists are the tool's. A contract written in those terms would carry one
   platform into a format every platform reads.
-- **A workflow.** There are no loops, no conditionals beyond posture and selection, and no embedded
-  scripts (§E8.4). The order of steps is what they depend on, and nothing else.
+- **A workflow.** There are no loops, no conditionals beyond posture, selection and the closed condition
+  of §E4.8, and no embedded scripts (§E8.4). The order of steps is what they depend on, and nothing else.
 - **The pipeline that delivers the application.** The identity a delivery pipeline signs in as, the
   permissions it holds, and the credentials it reads are the pipeline's, not the deployment's. A contract
   describes what the running deployment must be given. How its artefacts reach it is outside the
@@ -88,7 +93,7 @@ something a composition may select (§E10.3).
 
 ## §E2. Status, and what promotes it
 
-**This format is a draft, at 0.1.** A draft makes no stability promise: a member, a vocabulary token, an
+**This format is a draft, at 0.2.** A draft makes no stability promise: a member, a vocabulary token, an
 ordering or a refusal class may change in a later draft revision without a format break being
 declared, and an implementation certifying against a draft certifies against the corpus revision it
 names. The composition format's stability is unaffected: this document adds nothing to a composition.
@@ -106,6 +111,23 @@ posture and its build. Each step was mapped to a member that would carry it, and
 member carried changed the format or was put outside it with a reason. Appendix E-A records the kinds
 and where each is carried; nothing of the audited application is named here, because a format is
 specified in its own terms.
+
+**Draft 0.2 was measured against a profile.** The first evaluator profile written in draft 0.1 stated in
+prose eight things the format could not say: which settings carry a dependency, a dependency or a
+requirement that follows from a setting's value, four kinds of dependency, a setting whose name a
+composition gives, the value a setting takes in a posture, where a check's document starts in its output,
+and a start the host refuses before any check answers. Each is now a member or a token, and Appendix E-A.5
+says why each has the shape it has.
+
+### §E2.1 A document at draft 0.1
+
+**A reader of this draft refuses a document whose `formatVersion` is `0.1`, under
+`format-version-unsupported`**, exactly as it refuses any version it does not implement. It does not read
+it as a 0.2 document, and it does not read it under 0.1's rules. A draft makes no promise across
+revisions, and an implementation certifies against one corpus revision, so a reader that implements two
+drafts certifies against neither. No member of 0.1 changed its meaning in 0.2, so a writer of 0.1 moves
+to 0.2 by writing `0.2`: every 0.1 document is a 0.2 document once its `formatVersion` says so. Appendix
+E-B lists what 0.2 adds.
 
 ---
 
@@ -127,6 +149,7 @@ hold arrays of records, and every record that another can refer to carries an id
 | `settings` | array of objects | REQUIRED | The settings (§E4). May be empty. |
 | `demand` | object | REQUIRED | The environment demand (§E6). |
 | `checks` | array of objects | REQUIRED | The host checks (§E7.1). May be empty. |
+| `startRefusals` | array of objects | OPTIONAL | The exit codes with which the entry point refuses to start before any check answers (§E7.4). |
 | `emitters` | array of objects | OPTIONAL | The emitters the host offers (§E7.2). |
 | `steps` | array of objects | OPTIONAL | The steps (§E8). |
 
@@ -147,6 +170,7 @@ resolved from it by any writer and verified against it by any reader.
 | `settings` | array of objects | REQUIRED | Every setting a host of the profile reads (§E4), each with the selectors that make a composition need it. |
 | `demands` | array of objects | REQUIRED | Which selection demands which dependency kind (§E10.1). |
 | `checks` | array of objects | REQUIRED | The host checks every host of the profile offers (§E7.1). |
+| `startRefusals` | array of objects | OPTIONAL | The exit codes with which every host's entry point refuses to start before any check answers (§E7.4). |
 | `emitters` | array of objects | OPTIONAL | The emitters every host of the profile offers (§E7.2). |
 | `steps` | array of objects | OPTIONAL | The steps a selection obliges (§E8). |
 
@@ -154,12 +178,20 @@ resolved from it by any writer and verified against it by any reader.
 
 | Member | Type | Presence | Meaning |
 |---|---|---|---|
-| `when` | array of strings | REQUIRED | The selectors (§E10.3) that demand the dependency; non-empty. |
+| `when` | array of strings | OPTIONAL | The selectors (§E10.3) that demand the dependency; non-empty. Absent means every composition of the profile. |
+| `appliesWhen` | object | OPTIONAL | The condition (§E4.8) under which the dependency is needed. Absent means whenever `when` says. |
 | `kind` | string | REQUIRED | A `dependencyKind` token (§E6.2). |
 | `purpose` | string | REQUIRED | What the dependency is for, in prose. |
+| `carriedBy` | array of strings | OPTIONAL | The settings of the data that carry the dependency (§E6.2); non-empty. |
 
 A setting and a step in profile data MAY carry a `when` member, an array of selectors, and in a contract
-MUST NOT. A setting or step with no `when` is needed by every composition of the profile.
+MUST NOT. A setting, step or demand with no `when` is needed by every composition of the profile. A demand
+whose need follows from a setting's value rather than from a selection carries `appliesWhen`, with or
+without `when`; with both, it is needed by a composition that selects one of the selectors, when the
+condition holds.
+
+A setting in profile data MAY carry a `namedBy` member, a non-empty string, and in a contract MUST NOT. It
+declares a setting whose name a composition gives (§E10.5).
 
 ### §E3.3 Identity and references
 
@@ -168,11 +200,13 @@ registration, group, grant, check, emitter and step, are drawn from one space, a
 document may be equal (`id-duplicate`). An id is a non-empty string.
 
 **A reference names an id in the same document.** `dependsOn`, a rule's `equals` and `check`, a
-template's references (§E5.1), a postcondition, `refreshStep`, `expiryCheck`, the runtime's `health`, a
-grant's `principal` and `resource`, and a `byPosture` key (which names a posture the contract states)
-each resolve inside the document they are in, or the document is refused (`reference-unresolved`). A
-reference resolves only to an id of the kind its member names: a rule's `check` to a check, a
-postcondition's `set` to a setting, and so on.
+template's references (§E5.1), a condition's `setting` (§E4.8), `carriedBy`, a postcondition,
+`refreshStep`, `expiryCheck`, the runtime's `health`, a grant's `principal` and `resource`, and a
+`byPosture` key (which names a posture the contract states) each resolve inside the document they are in,
+or the document is refused (`reference-unresolved`). A reference resolves only to an id of the kind its
+member names: a rule's `check` to a check, a postcondition's `set` and `carriedBy` to a setting, and so
+on. A template's references and a condition's `setting` resolve to a setting declared by name, never to
+one that carries `namedBy`, whose name the document does not hold (§E10.5).
 
 ### §E3.4 Reading and writing
 
@@ -197,6 +231,7 @@ string spelling, because a contract carries no composition node.
 | `scope` | string | OPTIONAL | A `scope` token (§E4.7). Absent means `run`. |
 | `required` | boolean | OPTIONAL | Whether the host needs it set. Absent means `true`. |
 | `whenUnset` | string | OPTIONAL | What the host does without an optional setting, in prose. Present only when `required` is `false`. |
+| `requiredWhen` | object | OPTIONAL | The condition (§E4.8) under which the host needs it set after all. Present only when `required` is `false`. |
 | `provenance` | string | REQUIRED | A `provenance` token (§E4.2). |
 | `value` | string | OPTIONAL | The value. Present exactly when `provenance` is `constant`, and never on a secret (§E4.3). |
 | `secret` | object | OPTIONAL | Present when the value is a secret: the slot it is held in (§E4.3). |
@@ -243,7 +278,10 @@ present holds a secret; its `secret` object has one member:
 
 A secret setting carrying a `value`, or whose provenance is `constant`, is refused
 (`secret-value-present`): a document that carries a secret is a secret, and a contract is meant to be
-read, copied, diffed and published with the application.
+read, copied, diffed and published with the application. **A secret's value appears in no other member
+either.** A secret setting whose posture variant carries a `value` (§E4.5), and a condition that names a
+secret setting (§E4.8), whose `values` would be candidate values of the secret and whose judging would
+need the value read, are refused under the same class.
 
 **A reader MUST NOT accept, read back or print a secret's value.** A reader that checks a secret
 setting checks that its slot holds a value and that the value satisfies its rule, and reports the slot
@@ -289,13 +327,26 @@ contract does not state is refused (`reference-unresolved`).
 | `absent` | boolean | OPTIONAL | `true`: the setting MUST NOT be set in this posture. When present, no other member is (`member-unexpected`). |
 | `required` | boolean | OPTIONAL | Replaces `required` in this posture. |
 | `provenance` | string | OPTIONAL | Replaces `provenance` in this posture. |
+| `value` | string | OPTIONAL | The value the setting takes in this posture. Never on a secret (§E4.3). |
 | `actor` | string | OPTIONAL | Replaces `actor` in this posture. |
 | `rule` | object | OPTIONAL | Replaces `rule` in this posture. |
 
 A variant replaces the members it carries and leaves the rest as the setting states them. That is the
 only way posture enters a setting: a rule that holds in one posture and not another, a value made by
-hand in one posture and provisioned in another, and a setting that must be unset in one posture are all
-variants. A dependency, an identity registration, a grant, a check or a step that applies only in some
+hand in one posture and provisioned in another, a setting that must be unset in one posture, and a
+value that serves one posture are all variants.
+
+**A variant's `value` is the value the setting takes in that posture.** For a setting whose provenance in
+the posture is `constant`, it replaces the setting's `value`. For any other setting it is the value
+whoever the setting's `actor` names sets for the deployment to serve the posture, and a reader judging a
+deployment in that posture holds a set value to it as it holds a value to a rule. It is how a host that
+does not read a posture of its own says which value of which of its settings serves one: the posture is
+the format's, and the value is the host's. It is not a default: a setting that is unset is unset, and its
+`whenUnset` says what the host then does. A `required` setting stays required, and a posture variant's
+`value` does not satisfy it on the deployment's behalf.
+
+A variant that replaces `required` replaces it whole: with `true`, the setting is required in that posture
+whatever its condition (§E4.8) says; with `false`, the condition applies there as it does elsewhere. A dependency, an identity registration, a grant, a check or a step that applies only in some
 postures carries a `postures` array naming them, and a different entry for each where they differ.
 
 ### §E4.6 Lifetime, and when a change takes effect
@@ -327,6 +378,38 @@ postures carries a `postures` array naming them, and a different entry for each 
 
 A build-scoped setting that must equal a run-scoped one says so by its `equals` rule (§E5), which is how
 a value baked into a client is held to the value the server reads.
+
+### §E4.8 Conditions
+
+A condition is what a host decides by one setting's value: that another setting is required, or that a
+dependency is needed. It is data, not an expression: one setting's name and the values that make it hold.
+
+#### Members: `condition`
+
+| Member | Type | Presence | Meaning |
+|---|---|---|---|
+| `setting` | string | REQUIRED | The name of a setting the document declares by name (§E3.3). |
+| `values` | array of strings | REQUIRED | The values that make the condition hold; non-empty, none twice. |
+
+**A condition holds when the setting it names is set and its value is one of `values`**, compared code
+point for code point. It does not hold when the setting is unset, or when the setting must be absent in
+the posture being judged (§E4.5). There is no other comparison, no negation, no second setting and no
+nesting. A host that accepts a value in any letter case lists the spellings it means, or holds the
+setting to one spelling by its rule (§E5).
+
+A condition is carried in three places, and means the same in each:
+
+- a setting's `requiredWhen` (§E4.1): the setting is required when the condition holds;
+- a dependency's `appliesWhen` (§E6.2): the application needs the dependency when the condition holds;
+- a profile demand's `appliesWhen` (§E3.2): the demand applies when the condition holds, and a writer
+  carries the condition into the dependency it resolves the demand to (§E10.3).
+
+The setting a condition names is a dependency of the entry that carries the condition: its value must be
+known before what it decides can be. So a condition that names its own setting, or that closes a loop
+with other conditions or with `dependsOn`, is refused (`dependency-cycle`, §E8.3). A condition naming no
+setting the document declares by name is refused (`reference-unresolved`), one naming a secret setting is
+refused (`secret-value-present`, §E4.3), and one whose `values` is empty or lists a value twice is
+refused (`member-value-invalid`).
 
 ---
 
@@ -386,10 +469,21 @@ so.
 | `kind` | string | REQUIRED | A `dependencyKind` token. |
 | `purpose` | string | REQUIRED | What the application uses it for, in prose. |
 | `postures` | array of strings | OPTIONAL | The postures it applies in. Absent means every posture the contract states. |
+| `appliesWhen` | object | OPTIONAL | The condition (§E4.8) under which the application needs it, in the postures it applies in. Absent means it is needed in each of them. |
 | `reach` | string | OPTIONAL | A `reach` token: how the application reaches it. |
 | `objects` | array of objects | OPTIONAL | What must exist inside it (§E6.3). |
+| `carriedBy` | array of strings | OPTIONAL | The names of the settings that carry it; non-empty. |
 | `actor` | string | REQUIRED | Who makes it exist. |
 | `dependsOn` | array of strings | OPTIONAL | As §E6.1. |
+
+**`carriedBy` names the settings through which the application reaches the dependency**: its address,
+its connection, the credential it is opened with. Where the host offers alternatives (one setting for one
+kind of store, two for another), it lists every setting of every alternative, and which of them a
+deployment sets is the deployment's choice, which their own conditions may state. A name that is not a
+setting of the document is refused (`reference-unresolved`). It says which settings, not what comes first:
+it adds nothing to the order (§E8.3), so a setting that is provisioned from the dependency still says so
+by its `dependsOn`. A dependency reached through no setting of the host, through a secret store or
+through something the composition carries, has no `carriedBy`.
 
 #### Vocabulary: `dependencyKind`
 
@@ -403,6 +497,10 @@ so.
 | `cache` | A store whose loss costs time and not data. |
 | `externalSource` | A store owned by a third party that the application reads. |
 | `packageSource` | A source the application's packages are restored from when it is built. |
+| `vectorStore` | A store of vectors the application writes and searches by similarity. |
+| `inferenceService` | A service that runs a model on what the application sends and returns what the model produces. |
+| `embeddingService` | A service that turns what the application sends into vectors. What it produced is kept, so changing it is a migration of those vectors. |
+| `sink` | A destination the application sends records or messages to and never reads back: a trail kept as evidence, a collector of measurements, a relay that delivers to people. Which of those it is, is the dependency's `purpose`. |
 
 #### Vocabulary: `reach`
 
@@ -554,7 +652,10 @@ expanded.
 | Member | Type | Presence | Meaning |
 |---|---|---|---|
 | `format` | string | REQUIRED | A `printFormat` token. |
+| `start` | string | OPTIONAL | A `documentStart` token: where the document starts in the output. Present only when `format` is `json`. Absent means `whole`. |
 | `describes` | string | REQUIRED | What the output says, in prose. |
+
+The output is what the entry point writes to its standard output.
 
 #### Vocabulary: `printFormat`
 
@@ -562,6 +663,20 @@ expanded.
 |---|---|
 | `text` | Lines for a person. |
 | `json` | One JSON document. |
+
+#### Vocabulary: `documentStart`
+
+| Token | Meaning |
+|---|---|
+| `whole` | The output is the document, and nothing else. |
+| `lastLine` | The document is the output's last line that is not empty. The lines before it are not part of it. |
+| `fromOpeningLine` | The document starts at the output's first line whose first character is `{` or `[`, and runs to the end of the output. The lines before it are not part of it. |
+
+`start` is how a host whose entry point writes other lines to the same output (what it logs as it
+starts, say) states where its document is. It is a closed vocabulary and not a pattern: a reader finds
+the document the same way whichever reader it is. **A reader that does not find the document where
+`start` says, or finds there something that is not one JSON document, reports the check `inconclusive`**,
+whatever its exit code.
 
 #### Members: `exit`
 
@@ -581,7 +696,7 @@ expanded.
 
 A check's `exits` names exit code 0 and names no code twice, or the document is refused
 (`check-exits-invalid`). An exit code a running check returns that its `exits` does not name is reported
-`inconclusive`, never `pass`. A check whose `args` is a string, or is empty, or holds anything but
+`inconclusive`, never `pass`, unless the document's `startRefusals` names it (§E7.4). A check whose `args` is a string, or is empty, or holds anything but
 strings, is refused (`check-command-invalid`): a string is the shell form this section exists to rule
 out, and an empty vector would start the application rather than ask it anything.
 
@@ -628,6 +743,41 @@ What it does **not** claim:
   (§E10.3) correctly for the composition;
 - anything about a check or emitter a contract states under an id the profile data does not state. Such
   an entry is the writer's own, and is exactly as trustworthy as the writer.
+
+### §E7.4 A start the host refuses
+
+Before any check answers, an entry point reads its settings, and a host may refuse to start on a value it
+cannot accept: the process ends before the check is reached. Such an exit says the settings were refused,
+and it is the same whichever check was asked. A document states those exits once, in `startRefusals`.
+
+#### Members: `startRefusal`
+
+| Member | Type | Presence | Meaning |
+|---|---|---|---|
+| `code` | integer | REQUIRED | An exit code, 1 to 255, with which the entry point refuses to start. |
+| `says` | string | REQUIRED | What the refusal means, and how the entry point says which setting it refused, in prose. |
+
+**An exit code a check returns that its own `exits` does not name, and that `startRefusals` names, is
+reported `fail`**, with the refusal's `says`: the environment did not hold what the host needs, which is
+what the check would have judged had it been reached. A code a check's `exits` names keeps that check's
+meaning. A code neither names is `inconclusive`, as §E7.1 says. A `startRefusals` naming code 0, naming a
+code twice, or naming one outside 1 to 255 is refused (`check-exits-invalid`). A contract resolved from
+profile data carries the data's start refusals.
+
+### §E7.5 The order a reader judges in
+
+**A reader judges what it can judge itself before it starts the entry point.** A reader that holds the
+values of a deployment's settings, and a contract (with the profile data it cites, where it cites any),
+judges first, without running anything: that each required setting is set, counting a setting with
+`requiredWhen` as required when its condition holds; that each set value satisfies its rule where the
+rule's form is `pattern` or `equals`, and equals the value its posture variant states where there is one;
+and which dependencies are needed, by `postures` and `appliesWhen`. It reports each failure there,
+naming the setting.
+
+**It runs the host's checks second.** A rule whose form is `check`, and whatever only the host can
+judge, is answered by running the check, and a start the host refuses (§E7.4) then reports what the
+reader has usually found already. Judged in the other order, a value the reader could have named would
+reach it only as an exit code. A reader that holds no values judges the document alone and runs nothing.
 
 ---
 
@@ -678,20 +828,22 @@ A postcondition is an object with **exactly one** of `check`, `set` or `exists`;
 
 ### §E8.3 Order
 
-The order of a contract is a partial order. `dependsOn` states it, together with three references that
-are dependencies of the entry carrying them: a template's references (§E5.1), a grant's `principal` and
-`resource`, and an object's place inside its dependency. The other references are not: a rule's or a
-postcondition's check, a postcondition's `set` and `exists`, `refreshStep`, `expiryCheck` and the
-runtime's `health` say how to tell, not what comes first. The order covers settings, demand entries and
+The order of a contract is a partial order. `dependsOn` states it, together with four references that
+are dependencies of the entry carrying them: a template's references (§E5.1), a condition's `setting`
+(§E4.8), a grant's `principal` and `resource`, and an object's place inside its dependency. The other
+references are not: a rule's or a postcondition's check, a postcondition's `set` and `exists`,
+`refreshStep`, `expiryCheck` and the runtime's `health` say how to tell, and `carriedBy` says which, not
+what comes first. The order covers settings, demand entries and
 steps alike: a setting whose value comes from a step depends on the step, a step that must follow the
 creation of a dependency depends on the dependency, and a refresh that must follow a slot being filled
 depends on the setting. A dependency cycle is refused (`dependency-cycle`).
 
 ### §E8.4 Not a workflow language
 
-This is the whole of what orders and selects acts: `dependsOn`, `postures` and, in profile data,
-`when`. There is no loop, no condition on a value, no retry beyond a postcondition's bounded `wait`, and
-no member that carries code. A contract that needed one would be describing a program, and the
+This is the whole of what orders and selects acts and entries: `dependsOn`, `postures`, the condition of
+§E4.8 and, in profile data, `when` and `namedBy`. There is no loop, no condition on a value but that one
+(one setting's value, compared for equality with a list), no retry beyond a postcondition's bounded
+`wait`, and no member that carries code. A contract that needed one would be describing a program, and the
 specification's family has a format for programs; this is not it.
 
 ---
@@ -706,10 +858,10 @@ A reader that refuses a document refuses it whole (core §9), and names the clas
 |---|---|
 | `document-malformed` | The bytes are not one well-formed JSON object. |
 | `document-kind-invalid` | `kind` is neither `environmentContract` nor `environmentProfile`. |
-| `format-version-unsupported` | `formatVersion` names a version the reader does not implement. |
+| `format-version-unsupported` | `formatVersion` names a version the reader does not implement, draft 0.1 among them (§E2.1). |
 | `member-absent` | A REQUIRED member is absent, or a conditionally required one is absent when its condition holds. |
 | `member-type-invalid` | A member's JSON type is not the one its table states. |
-| `member-value-invalid` | A member's value has the right type and breaks the grammar its section states: an empty id, a version not `<major>.<minor>`, a digest not 64 lowercase hexadecimal digits, an absolute or empty profile path, a posture listed twice, an empty array where one is REQUIRED non-empty. |
+| `member-value-invalid` | A member's value has the right type and breaks the grammar its section states: an empty id, a version not `<major>.<minor>`, a digest not 64 lowercase hexadecimal digits, an absolute or empty profile path, a posture listed twice, a condition's value listed twice, an empty array where one is REQUIRED non-empty. |
 | `member-unexpected` | A member is present where its section says it MUST NOT be. |
 | `vocabulary-token-unknown` | A member that takes a token of a closed vocabulary of this document holds another. |
 | `id-duplicate` | Two entries of one document share an id (§E3.3). |
@@ -717,9 +869,9 @@ A reader that refuses a document refuses it whole (core §9), and names the clas
 | `dependency-cycle` | The order of §E8.3 has a cycle. |
 | `rule-invalid` | A rule is not exactly one of its forms, its pattern is not an I-Regexp, its template is malformed, or a `derived` setting has no `equals` rule. |
 | `postcondition-invalid` | A postcondition is not exactly one of its forms, or carries a `wait` beside anything but `check`. |
-| `secret-value-present` | A secret setting carries a value, or is `constant` (§E4.3). |
+| `secret-value-present` | A secret setting carries a value, is `constant`, or has a posture variant that carries a value, or a condition names a secret setting (§E4.3). |
 | `check-command-invalid` | A check's or emitter's `args` is not a non-empty array of strings (§E7.1). |
-| `check-exits-invalid` | A check's or emitter's `exits` names no exit code 0, names a code twice, or names one outside 0 to 255. |
+| `check-exits-invalid` | A check's or emitter's `exits` names no exit code 0, names a code twice, or names one outside 0 to 255; or `startRefusals` names code 0, a code twice, or one outside 1 to 255 (§E7.4). |
 | `profile-citation-mismatch` | The cited profile data cannot be read, its SHA-256 differs from the citation's, it states another profile or version, or it states a check or emitter under an id the contract also states, differently (§E10.4). |
 
 Every class has at least one reject vector in the `environment-contract-reject` family, and each vector
@@ -743,13 +895,17 @@ manner core §2.3 binds every evaluator profile.
 ### §E10.1 What a profile may state
 
 - **Its settings**: every setting a host of the profile reads, with each member of §E4, and the
-  selectors that make a composition need it (`when`).
+  selectors that make a composition need it (`when`). Among them, settings whose name a composition
+  gives (`namedBy`, §E10.5), the conditions under which a setting is required (§E4.8), and the value a
+  setting takes in a posture (§E4.5).
 - **Its rules**: a pattern, an equality, or the id of one of its own checks.
-- **The dependency kind each selection demands** (`demands`): which of the composition's selections need
-  a relational store, a blob store, a secret store, and so on. That a particular selection demands a
-  particular kind is the profile's fact; the kinds are this document's.
+- **The dependency kind each selection demands** (`demands`): which of the composition's selections, or
+  which values of its own settings (`appliesWhen`), need a relational store, a blob store, a secret
+  store, and so on, and which of its settings carry each (`carriedBy`). That a particular selection or
+  value demands a particular kind is the profile's fact; the kinds are this document's.
 - **Its checks and emitters**: the argument vectors its hosts' entry point answers, with what each
-  prints and what each exit code means.
+  prints, where each printed document starts, and what each exit code means; and the codes with which
+  its hosts' entry point refuses to start (`startRefusals`).
 - **Its steps**: the acts a selection obliges, with their actors and postconditions.
 - **Its own terms where this document leaves them open**: an emitter's `target`, the runtime's
   `platform`, an identity requirement's key, a grant's permissions, and every name and prose form.
@@ -775,6 +931,15 @@ resolving a contract for a composition takes, from the profile data, every setti
 no `when` and every one with a selector the composition selects, and nothing else. How a selector is
 matched against a composition is the profile's to state, in its profile document.
 
+A writer resolves each demand it takes to one dependency of the contract, under an id of its own
+choosing, with the demand's `kind`, `purpose` and `appliesWhen` as the data states them, and its
+`carriedBy` keeping the settings the writer also took (the member is omitted when none is left). A
+demand's `appliesWhen` is not decided by the writer, because the setting it names is set later, by the
+deployment. A demand or a setting whose condition names a setting the writer did not take is not taken
+either: the host does not read that setting, so the condition never holds. It resolves a setting that
+carries `namedBy` as §E10.5 says, and it carries the data's
+`startRefusals` into the contract.
+
 ### §E10.4 Citing profile data, and the digest
 
 A contract resolved from profile data cites it:
@@ -794,6 +959,27 @@ read, the digest differs, the data names another profile or version, or a check 
 states under an id the data states is not identical to the data's. A fault in the data itself is refused
 under its own class. The digest is over bytes, so it needs no canonical form; it binds a contract to the
 data it was resolved from, and §E7.3 says what that does and does not establish.
+
+### §E10.5 Settings a composition names
+
+Some settings are not the profile's to name: a composition's member gives the name, and the host reads
+the setting under it (a member that says which setting holds a key, say). Profile data declares such a
+setting with `namedBy`, a string the profile defines, naming the member of a composition that gives the
+name. How that member is matched against a composition is the profile's to state, in its profile
+document, exactly as a selector's is (§E10.3). Every other member of the setting is stated as for any
+setting, and its `name` is the data's own id for it, by which `dependsOn`, `carriedBy` and a
+postcondition's `set` in the data name it.
+
+A writer resolving a contract declares the setting once for each distinct name the composition gives
+through that member, and not at all when it gives none (and, where the setting also carries `when`, only
+when the composition selects one of those selectors as well). Each declaration has the name the
+composition gives, every other member as the data states it, and no `namedBy`; a secret slot the data
+states as the data's id for the setting is the given name too. Wherever the data names the setting by its
+id, the contract names every declaration it became.
+
+A template or a condition cannot name such a setting (§E3.3): each needs one value, and the data cannot
+say which of the names a composition gives it would be. A contract carrying `namedBy` is refused
+(`member-unexpected`): by the time a contract exists, every name has been given.
 
 ---
 
@@ -843,6 +1029,122 @@ deployment did not already run, and it has no syntax for a reader to get wrong.
 A contract is generated, committed, diffed and published with the application. A value in it would be
 in every copy. A slot name lets a tool say which secret is missing, and who must supply it, without ever
 holding it.
+
+### E-A.5 Draft 0.2: eight things a profile said in prose
+
+The first profile written in draft 0.1 stated eight things in prose, because no member could carry them.
+The test for each member that now carries one was that a second host, unrelated to the first, could fill
+it in; a member only one host could use would have been that host's prose moved into the format.
+
+**Which settings carry a dependency** (`carriedBy`, §E6.2). A tool that provisions or checks a
+dependency has to know which setting points at it, and `dependsOn` says what comes first, not that. The
+list is on the dependency because a profile demand has no id a setting could name, and because a
+dependency reached through alternatives reads naturally as one list of every setting of every
+alternative. *Considered and left out:* a member on the setting naming the dependency, which a demand
+could not be named by; and sets of alternatives, one of which must be set, which is the start of a logic
+and which the settings' own conditions already say.
+
+**A dependency or a requirement that follows from a setting's value** (the condition, §E4.8). What a
+host decides on a value is nearly always that one mode is selected, and equality with a list carries
+that. One mechanism serves both places, so a reader implements it once. A cycle is refused under
+`dependency-cycle`, not a class of its own, because a condition's setting must be known before what it
+decides, which is an order. *Considered and left out:* an expression language (and, or, not,
+comparison), because each operator is a second interpretation every reader must make identically, and a
+requirement that needs two settings' values is the host's to judge, as a check; a pattern as a
+condition, which is a rule's job; a flag to compare without regard to letter case, because folding is not
+one rule across scripts and a list of spellings is exact; a condition on a selection, which `when`
+already is.
+
+**Four kinds of dependency** (§E6.2). A store of vectors, a model inference service and an embedding
+service are each something a tool provisions differently and a person reasons about differently; an
+embedding service is kept apart from inference because what it produced is stored, so replacing it is a
+migration of those vectors. **The destinations an application sends to and never reads back are one
+kind, `sink`.** What the application does is the same in every case, so nothing a reader can check
+differs between them. What each destination does with what it receives (keeps it as evidence, aggregates
+it, delivers it to a person) is the destination's, and the dependency's `purpose` says it. A vocabulary
+split by destination would grow with every new destination (logs, traces, webhooks, analytics), and a
+closed vocabulary that grows per destination becomes a list of products. Where a deployment's obligations
+differ (how long a trail is kept, a sender proving its address), they are steps and grants, which the
+format already carries. *Considered and left out:* three sink kinds (evidence, measurement, delivery).
+
+**A setting whose name a composition gives** (`namedBy`, §E10.5). The name is a composition member's
+value, so profile data cannot list it, and before 0.2 every other member of such a setting was prose. The
+shape follows a selector's: the profile names the member, and says in its own document how it is
+matched. *Considered and left out:* a name that is a template over composition members, because a
+template expands settings' values, and composition addressing would have entered the format.
+
+**The value a setting takes in a posture** (a variant's `value`, §E4.5). A host that reads no posture of
+its own serves one through its settings' values, so the variant says which value. It is not a default,
+and a secret's variant carries none. *Considered and left out:* a document-level map from a posture to
+a bundle of settings, which would have said again what `byPosture` says.
+
+**Where a check's document starts** (`start`, §E7.1). A host that logs to the same output as its
+document needs to say where the document is. Three tokens cover a document that is the whole output, one
+that is the last line, and one that starts at the first line opening an object or an array. *Considered
+and left out:* a pattern or a marker line, because a pattern language is exactly what a closed vocabulary
+exists to avoid; and a member naming the stream, since the output is now stated to be standard output,
+and a host that logs to standard error needs no `start`.
+
+**A start the host refuses** (`startRefusals`, §E7.4). The exit codes are the entry point's, not any one
+check's, so they are stated once. *Considered and left out:* naming the codes in each check's `exits`,
+which 0.1 could already do, at the cost of repeating one fact per check and of a `fail` on a check that
+judges nothing; and a fourth exit meaning, which would still be repeated per check. §E7.5 says that a
+reader judges what it can judge itself first, so a value it could have named does not reach it only as an
+exit code.
+
+**Not a format change.** A host that replaces a value it does not recognise by its default, and reports
+the replacement nowhere a check reads, is behaving in a way a contract cannot state. A rule holding the
+setting to the values the host recognises lets a reader catch the value before the host replaces it.
+
+**The minimal evaluator's contract** states settings and nothing else: no runtime, check, dependency or
+secret, and no setting the host needs set. Its listen address is optional, as such a host's is: unset,
+the host listens where its runtime defaults to.
+
+---
+
+## Appendix E-B: Changes from draft 0.1 *(non-normative)*
+
+§E2.1 states what a reader of 0.2 does with a 0.1 document: it refuses it. This appendix is what a 0.1
+writer changes, and what a 0.1 reader learns.
+
+**Members added.** Each is OPTIONAL, and a document that carries none of them means what it meant in 0.1.
+
+| Object | Member | Section | What it carries |
+|---|---|---|---|
+| contract, profile data | `startRefusals` | §E3.1, §E3.2, §E7.4 | The exit codes with which the entry point refuses to start before any check answers |
+| `setting` | `requiredWhen` | §E4.1, §E4.8 | The condition under which an optional setting is required |
+| `setting`, in profile data only | `namedBy` | §E3.2, §E10.5 | The composition member whose value is the setting's name |
+| `postureVariant` | `value` | §E4.5 | The value the setting takes in the posture |
+| `dependency` | `appliesWhen` | §E6.2, §E4.8 | The condition under which the dependency is needed |
+| `dependency` | `carriedBy` | §E6.2 | The settings that carry the dependency |
+| `profileDemand` | `appliesWhen` | §E3.2, §E4.8 | As a dependency's |
+| `profileDemand` | `carriedBy` | §E3.2 | As a dependency's, naming settings of the data |
+| `prints` | `start` | §E7.1 | Where the document starts in the output |
+| `condition` (new object) | `setting`, `values` | §E4.8 | One setting's name and the values that make the condition hold |
+| `startRefusal` (new object) | `code`, `says` | §E7.4 | One exit code of a refused start, and what it means |
+
+**Members changed.** `profileDemand`'s `when` is OPTIONAL, where 0.1 required it: a demand with none
+applies to every composition, as a setting or step with none always did.
+
+**Vocabulary tokens added.** `dependencyKind`: `vectorStore`, `inferenceService`, `embeddingService` and
+`sink`. A new vocabulary, `documentStart`: `whole`, `lastLine` and `fromOpeningLine`.
+
+**Refusal classes.** None added; four widened. `format-version-unsupported` now covers a 0.1 document.
+`secret-value-present` covers a secret's posture variant carrying a value and a condition naming a
+secret. `check-exits-invalid` covers `startRefusals`. `member-value-invalid` names a condition's value
+listed twice. The new refusals that fall under existing classes: a `carriedBy` or condition naming no
+setting, or a condition naming a setting that carries `namedBy` (`reference-unresolved`); a condition
+cycle (`dependency-cycle`); `requiredWhen` beside a `required` that is not `false`, `start` beside a
+`text` format, and `namedBy` in a contract (`member-unexpected`).
+
+**Rules added.** A condition's setting is a dependency of the entry carrying it (§E8.3). A check's output
+is its standard output (§E7.1). A reader judges what it can itself before it runs a check (§E7.5). A
+writer carries a demand's condition and carrying settings into the dependency, and profile data's start
+refusals into the contract (§E10.3).
+
+**What a 0.1 writer changes.** It writes `formatVersion` `0.2`. Nothing else is required of it: every
+0.1 member keeps its meaning, so every 0.1 document is a 0.2 document once its version says so. What it
+gains is the members above, each of which replaces a sentence of prose.
 
 ---
 
