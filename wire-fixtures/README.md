@@ -46,7 +46,7 @@ module-accept/             what a module reader must NOT refuse
 
 environment-contract-accept/  ENVIRONMENT_CONTRACT_WIRE.md: contracts and profile data a
                            reader must read whole, a minimal evaluator's contract among them
-environment-contract-reject/  what a contract reader must refuse: one vector per class of §E9.1
+environment-contract-reject/  what a contract reader must refuse: at least one vector per class of §E9.1
 check-environment-contract.mjs  the contract's text, registry, schema and vectors against each
                            other, through a reference reader; run by check-cross-artefact.mjs
 ```
@@ -58,7 +58,7 @@ names an evaluator and a document profile names none. The profile is stable at 1
 a claim against any profile does.
 
 The two `environment-contract-*` families are scoped by a second document profile,
-`environment-contract`, for the same reason. It is a DRAFT at 0.1 (`ENVIRONMENT_CONTRACT_WIRE.md`
+`environment-contract`, for the same reason. It is a DRAFT at 0.2 (`ENVIRONMENT_CONTRACT_WIRE.md`
 §E2), and the gate also holds every vector of it, with its text, schema and registry, to naming no
 evaluator and carrying no token of a registered profile.
 
