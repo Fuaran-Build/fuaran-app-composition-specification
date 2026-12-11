@@ -217,6 +217,48 @@ if (-not $SkipSelfTest) {
             }
         },
         @{
+            # ENVIRONMENT_CONTRACT_WIRE.md. The environment-contract check
+            # proves in memory that its name scan can fail; these rows prove
+            # on disk that its reader can. An accept vector that states a
+            # format version the reader does not implement must be refused,
+            # and the agreement step must report the refusal.
+            Name    = "agreement check goes red on an environment-contract accept vector the reader refuses"
+            Script  = "wire-fixtures/check-cross-artefact.mjs"
+            Perturb = {
+                param($dir)
+                $target = Join-Path $dir "wire-fixtures/environment-contract-accept/minimal-evaluator.json"
+                $text = [IO.File]::ReadAllText($target)
+                $text = $text.Replace('"formatVersion":"0.1"', '"formatVersion":"0.2"')
+                [IO.File]::WriteAllText($target, $text)
+            }
+        },
+        @{
+            # A reject vector that no longer exhibits its class. Break the
+            # loop in the cycle vector and the reader accepts it, so it
+            # falsifies nothing; an implementation would pass it by refusing
+            # a contract that was fine.
+            Name    = "agreement check goes red on an environment-contract reject vector no longer refused for its class"
+            Script  = "wire-fixtures/check-cross-artefact.mjs"
+            Perturb = {
+                param($dir)
+                $target = Join-Path $dir "wire-fixtures/environment-contract-reject/dependency-cycle.json"
+                $text = [IO.File]::ReadAllText($target)
+                $text = $text.Replace('"equals":"{APP_A}"', '"equals":"{APP_LISTEN_URL}"')
+                [IO.File]::WriteAllText($target, $text)
+            }
+        },
+        @{
+            # The agreement step skips a vector whose file is missing and
+            # leaves it to the manifest check, so the manifest check must see
+            # an environment-contract vector that has moved.
+            Name    = "manifest check goes red on an environment-contract vector renamed in the tree"
+            Script  = "wire-fixtures/check-manifest.mjs"
+            Perturb = {
+                param($dir)
+                Rename-Item (Join-Path $dir "wire-fixtures/environment-contract-reject/id-duplicate.json") "id-duplicated.json"
+            }
+        },
+        @{
             # THE OVER-CLAIM. A profile declares the strongest sentence on
             # the delivery axis, which nothing in the corpus demonstrates for
             # it — and which its own declaration says it may not claim. This is the failure the whole facet layer exists to produce,
